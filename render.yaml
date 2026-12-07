@@ -1,0 +1,18 @@
+# Render Blueprint: Render reads this file when you choose New > Blueprint and pick this repository.
+services:
+  - type: web
+    name: library-borrowing-system
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: RESEND_API_KEY
+        sync: false

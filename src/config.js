@@ -1,0 +1,50 @@
+// Central configuration. Every value can be overridden in .env (see .env.example).
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// [Topic: built-in modules: path, url] __dirname does not exist in ES Modules, so we rebuild it.
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+export const ROOT_DIR = path.resolve(__dirname, '..');
+
+// Read .env (KEY=value lines) so `npm start` works the same on every Node.js version.
+// Values already set by the hosting platform (Render) win over the file.
+function loadDotEnv(file = path.join(ROOT_DIR, '.env')) {
+  if (!fs.existsSync(file)) return;
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+    if (!match || line.trim().startsWith('#')) continue;
+    const [, key, raw] = match;
+    const value = raw.replace(/^(['"])(.*)\1$/, '$2').trim();
+    if (process.env[key] === undefined && value !== '') process.env[key] = value;
+  }
+}
+loadDotEnv();
+
+const toNumber = (value, fallback) => {
+  const n = Number(value);
+  return Number.isFinite(n) && value !== '' && value !== undefined ? n : fallback;
+};
+
+export const config = Object.freeze({
+  env: process.env.NODE_ENV || 'development',
+  port: toNumber(process.env.PORT, 3000),
+  dbFile: process.env.DB_FILE || path.join(ROOT_DIR, 'data', 'library.db'),
+  sessionSecret: process.env.SESSION_SECRET || 'dev-only-secret-change-me',
+  sessionHours: toNumber(process.env.SESSION_HOURS, 8),
+  logDir: path.join(ROOT_DIR, 'logs'),
+  noticeDir: path.join(ROOT_DIR, 'notices'),
+  reportDir: path.join(ROOT_DIR, 'reports'),
+  publicDir: path.join(ROOT_DIR, 'public'),
+  openLibraryBase: process.env.OPEN_LIBRARY_BASE || 'https://openlibrary.org',
+  resendApiKey: process.env.RESEND_API_KEY || '',
+  mailFrom: process.env.MAIL_FROM || 'Library <onboarding@resend.dev>',
+  // Library policy (used by src/services/rules.js)
+  policy: Object.freeze({
+    loanDays: toNumber(process.env.LOAN_DAYS, 7),
+    finePerDay: toNumber(process.env.FINE_PER_DAY, 5),
+    fineCap: toNumber(process.env.FINE_CAP, 200),
+    maxActiveLoans: toNumber(process.env.MAX_ACTIVE_LOANS, 3),
+    blockFineThreshold: toNumber(process.env.BLOCK_FINE_THRESHOLD, 100),
+  }),
+});

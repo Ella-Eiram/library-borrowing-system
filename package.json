@@ -1,0 +1,27 @@
+{
+  "name": "library-borrowing-system",
+  "version": "1.0.0",
+  "description": "CS-12 Library Borrowing and Overdue Notification System (ELEC3 Node.js)",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "prestart": "npm install",
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js",
+    "seed": "node src/db/seed.js",
+    "test": "node --test",
+    "test:slop": "node --env-file=ai-slop/slop.env --test test/rules.test.js",
+    "docs": "node scripts/build-docs.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^6.0.1"
+  }
+}
