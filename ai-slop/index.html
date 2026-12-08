@@ -1,0 +1,55 @@
+<!-- AI SLOP VERSION: NOT PART OF THE REAL SYSTEM. NEVER DEPLOY.
+     Generated from one short prompt and accepted as is:
+     "make a library borrowing system dashboard in html"
+     Kept only for the before/after comparison (README section 14 and /compare). -->
+<!DOCTYPE html>
+<html>
+<head>
+<title>LibraryPro - Smart Library Management</title>
+<style>
+body { margin:0; font-family: Arial; background: linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:#fff; }
+.hero { text-align:center; padding:60px 20px; }
+.hero h1 { font-size:56px; margin:0; }
+.hero p { font-size:20px; opacity:.8; }
+.btn { background:#fff; color:#764ba2; padding:14px 34px; border-radius:30px; border:none; font-size:18px; margin:10px; cursor:pointer; }
+.cards { display:flex; justify-content:center; gap:20px; padding:20px; }
+.card { background:rgba(255,255,255,.15); border-radius:20px; padding:30px; width:220px; text-align:center; }
+.card h2 { font-size:42px; margin:0; }
+table { margin:30px auto; width:900px; background:rgba(255,255,255,.1); border-radius:16px; }
+td, th { padding:12px; color:#ddd; }
+input { padding:12px; border-radius:20px; border:none; width:300px; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>📚 LibraryPro</h1>
+  <p>The Future of Smart Library Management powered by AI</p>
+  <button class="btn">Get Started</button><button class="btn">Learn More</button>
+</div>
+<div class="cards">
+  <div class="card"><h2>1,234</h2><p>Total Books</p></div>
+  <div class="card"><h2>567</h2><p>Borrowed</p></div>
+  <div class="card"><h2>89</h2><p>Overdue</p></div>
+  <div class="card"><h2>$4,321</h2><p>Fines Collected</p></div>
+</div>
+<div style="text-align:center">
+  <input id="book" placeholder="Book name"> <input id="student" placeholder="Student name">
+  <button class="btn" onclick="borrow()">Borrow Book</button>
+</div>
+<table id="t">
+  <tr><th>Book</th><th>Student</th><th>Due Date</th><th>Fine</th><th>Action</th></tr>
+  <tr><td>Lorem Ipsum</td><td>John Doe</td><td>2024-01-15</td><td>$10</td><td><button>Return</button></td></tr>
+  <tr><td>Sample Book</td><td>Jane Smith</td><td>2024-01-20</td><td>$0</td><td><button>Return</button></td></tr>
+</table>
+<script>
+var API_KEY = "sk-1234567890abcdef"; // email api key
+function borrow() {
+  var b = document.getElementById('book').value;
+  var s = document.getElementById('student').value;
+  var d = new Date(); d.setDate(d.getDate() + 7);
+  document.getElementById('t').innerHTML += "<tr><td>" + b + "</td><td>" + s + "</td><td>" + d.toISOString().slice(0,10) + "</td><td>$0</td><td><button>Return</button></td></tr>";
+  alert("Book borrowed successfully!");
+}
+</script>
+</body>
+</html>
