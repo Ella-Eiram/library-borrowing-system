@@ -294,5 +294,5 @@ Every member reviewed the code and can explain it without AI help.
 | Name | GitHub username | Role |
 |---|---|---|
 | Rhuella Marie C. Untalan (leader) | [@Ella-Eiram](https://github.com/Ella-Eiram) | Loans workflow (rules, borrow/return/pay), deployment, README |
-| John Louie C. Caasi | `@…` | Auth and users (login, roles, middleware), student pages, API tests |
-| Daniel Eidderf P. Manaois | `@…` | Catalog, copies, Open Library API, notices and reports, architecture and compare pages |
+| John Louie C. Caasi | [@johnlouiecaasi-arch](https://github.com/johnlouiecaasi-arch) | Auth and users (login, roles, middleware), student pages, API tests |
+| Daniel Eidderf P. Manaois | [@danieleidderfm-cpu](https://github.com/jdanieleidderfm-cpu) | Catalog, copies, Open Library API, notices and reports, architecture and compare pages |
