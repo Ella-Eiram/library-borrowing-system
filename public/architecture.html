@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System Architecture · Library Borrowing and Overdue Notification System</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/architecture.css">
+</head>
+<body>
+<div class="wrap">
+  <p class="muted">ELEC3 Node.js Case Study CS-12 · ELEC3-A Group 4 · <a href="/">Open the system</a> · <a href="/compare">AI slop vs. engineered</a></p>
+  <h1>Library Borrowing and Overdue Notification System</h1>
+  <p class="lead">The library used to log borrowed books in a notebook, so nobody could tell which books were overdue or how much each student owed.
+    This system keeps the catalog and every physical copy in a database, records each borrow and return, computes due dates and fines automatically
+    (₱5 per late day, capped at ₱200 per book), lists overdue books, sends overdue notices, and reports the most-borrowed titles.
+    It is one Node.js/Express application with a REST API, a JavaScript frontend and a SQLite database, deployed on Render's free tier.</p>
+
+  <div class="legend" aria-label="Status legend">
+    <span><b class="pill live">Live</b> built and running</span>
+    <span><b class="pill inactive">Inactive</b> set up but not switched on</span>
+    <span><b class="pill simulated">Simulated</b> works, but fakes the outside step</span>
+    <span><b class="pill planned">Planned</b> not built yet</span>
+  </div>
+
+  <h2>Layered architecture</h2>
+
+  <section class="layer" aria-labelledby="l-users">
+    <header><h3 id="l-users">1 · Users</h3><span class="muted">Two roles, checked on every API request</span></header>
+    <div class="boxes">
+      <div class="box"><h4>Student <b class="pill live">Live</b></h4><p>Creates an account, searches the catalog, borrows up to 3 books, sees due dates, fines and notices.</p></div>
+      <div class="box"><h4>Librarian <b class="pill live">Live</b></h4><p>Checks books out and in, records fine payments, manages books, copies and users, sends overdue notices, views reports.</p></div>
+      <div class="box"><h4>Visitor <b class="pill live">Live</b></h4><p>Sees only the login page, this architecture page and the comparison page.</p></div>
+    </div>
+  </section>
+  <div class="connector">HTTPS · browser (phone or desktop)</div>
+
+  <section class="layer" aria-labelledby="l-host">
+    <header><h3 id="l-host">2 · Hosting and delivery</h3><span class="muted">Free tiers only</span></header>
+    <div class="boxes">
+      <div class="box"><h4>Render web service <b class="pill live">Live</b></h4><p>Runs <code>npm start</code> (prestart = <code>npm install</code>). Free plan sleeps after 15 min idle and has no permanent disk, so the server reseeds an empty database on start.</p></div>
+      <div class="box"><h4>GitHub repository <b class="pill live">Live</b></h4><p>Source, pull requests, README. Pushing to <code>main</code> triggers a new Render deploy.</p></div>
+      <div class="box"><h4>Environment variables <b class="pill live">Live</b></h4><p><code>SESSION_SECRET</code>, <code>RESEND_API_KEY</code>, policy values. Kept in Render settings and <code>.env</code>, never in Git.</p></div>
+    </div>
+  </section>
+  <div class="connector">HTML, CSS and JS files · then fetch("/api/…") with JSON and an httpOnly login cookie</div>
+
+  <section class="layer" aria-labelledby="l-front">
+    <header><h3 id="l-front">3 · Frontend</h3><span class="muted">public/ · plain HTML, CSS and ES-module JavaScript</span></header>
+    <div class="boxes">
+      <div class="box"><h4>Login / register <b class="pill live">Live</b></h4><p><code>index.html</code>, <code>js/login.js</code>. Field-level validation messages from the API.</p></div>
+      <div class="box"><h4>Student views <b class="pill live">Live</b></h4><ul><li>Borrow books (catalog, covers, availability)</li><li>My loans, fines, history</li><li>My notices, My account</li></ul></div>
+      <div class="box"><h4>Librarian views <b class="pill live">Live</b></h4><ul><li>Dashboard, overdue list</li><li>Loans: desk checkout, return, mark paid</li><li>Catalog + copies, Users, Notices, Reports</li></ul></div>
+      <div class="box"><h4>Shared UI <b class="pill live">Live</b></h4><p><code>js/api.js</code>: fetch wrapper, HTML escaping, toasts, loading/empty/error states. <code>css/styles.css</code>: light and dark mode, tables become cards on phones.</p></div>
+    </div>
+  </section>
+  <div class="connector">REST · JSON · Bearer token or cookie</div>
+
+  <section class="layer" aria-labelledby="l-back">
+    <header><h3 id="l-back">4 · Backend</h3><span class="muted">src/ · Node.js 22 · Express 5 · ES Modules</span></header>
+    <div class="chain" aria-label="Middleware order">
+      <span>helmet</span><i>→</i><span>cors</span><i>→</i><span>express.json</span><i>→</i><span>requestLogger</span><i>→</i>
+      <span>requireAuth</span><i>→</i><span>requireRole</span><i>→</i><span>controller</span><i>→</i><span>errorHandler</span>
+    </div>
+    <div class="boxes mt">
+      <div class="box"><h4>Routes <b class="pill live">Live</b></h4><ul><li><code>/api/auth</code></li><li><code>/api/users</code></li><li><code>/api/books</code>, <code>/api/copies</code></li><li><code>/api/loans</code></li><li><code>/api/notices</code>, <code>/api/reports</code></li></ul></div>
+      <div class="box"><h4>Controllers <b class="pill live">Live</b></h4><p>Read the request, validate it (<code>utils/validators.js</code>), call a service, send JSON with the right status code.</p></div>
+      <div class="box"><h4>Services <b class="pill live">Live</b></h4><ul><li><code>rules.js</code>: due date, fine, eligibility, ISBN</li><li><code>loanService.js</code>: borrow, return, pay</li><li><code>noticeService.js</code>, <code>reportService.js</code></li><li><code>openLibrary.js</code>, <code>auth.js</code>, <code>events.js</code></li></ul></div>
+      <div class="box"><h4>Middleware <b class="pill live">Live</b></h4><p>Custom logger (console + <code>logs/access.log</code>), auth and role checks, one error handler that always returns <code>{ "error": "…" }</code>.</p></div>
+    </div>
+  </section>
+  <div class="connector">SQL with ? placeholders · async (sqlite + sqlite3) · fs for files</div>
+
+  <section class="layer" aria-labelledby="l-data">
+    <header><h3 id="l-data">5 · Data</h3><span class="muted">SQLite file <code>data/library.db</code> · schema in <code>src/db/schema.sql</code></span></header>
+    <div class="boxes">
+      <div class="box"><h4>users <b class="pill live">Live</b></h4><p>20 students + 20 librarians in the seed. Passwords hashed with scrypt.</p></div>
+      <div class="box"><h4>books <b class="pill live">Live</b></h4><p>30 titles with ISBN, category and cover URL.</p></div>
+      <div class="box"><h4>copies <b class="pill live">Live</b></h4><p>72 physical copies (accession number, shelf, status).</p></div>
+      <div class="box"><h4>loans <b class="pill live">Live</b></h4><p>52 borrow/return records with due date, fine and payment.</p></div>
+      <div class="box"><h4>notices <b class="pill live">Live</b></h4><p>39 overdue notices with delivery channel and status.</p></div>
+      <div class="box"><h4>Files <b class="pill live">Live</b></h4><p><code>logs/</code> (access and event logs), <code>notices/</code> (saved notices), <code>reports/</code> (CSV exports).</p></div>
+    </div>
+  </section>
+  <div class="connector">HTTPS · fetch with 5 s timeout · errors become friendly messages</div>
+
+  <section class="layer" aria-labelledby="l-ext">
+    <header><h3 id="l-ext">6 · External APIs and payments</h3><span class="muted">Always called from the server, never from the browser</span></header>
+    <div class="boxes">
+      <div class="box"><h4>Open Library Books API <b class="pill live">Live</b></h4><p>ISBN lookup fills title, author, publisher, year. No key. Cached 24 h in memory.</p></div>
+      <div class="box"><h4>Open Library Covers <b class="pill live">Live</b></h4><p>Cover images by ISBN; a letter placeholder appears if a cover is missing.</p></div>
+      <div class="box"><h4>Resend email API <b class="pill inactive">Inactive</b></h4><p>Code is ready; switched on by setting <code>RESEND_API_KEY</code>.</p></div>
+      <div class="box"><h4>Notice delivery to file <b class="pill simulated">Simulated</b></h4><p>Without an email key, each notice is saved to <code>notices/*.txt</code> and marked "simulated".</p></div>
+      <div class="box"><h4>Payments <b class="pill planned">Not needed</b></h4><p>Fines are paid in cash at the desk; the librarian records the payment. No payment provider is used.</p></div>
+    </div>
+  </section>
+
+  <h2>Build and deployment pipeline</h2>
+  <div class="pipeline">
+    <div class="box"><h4>Local development <b class="pill live">Live</b></h4><p><code>npm run dev</code> on localhost:3000 with <code>--watch</code> and <code>.env</code>.</p></div>
+    <div class="box"><h4>Tests <b class="pill live">Live</b></h4><p><code>npm test</code>: Node.js test runner, 77 tests.</p></div>
+    <div class="box"><h4>Feature branch + PR <b class="pill live">Live</b></h4><p>Each member pushes a branch; another member reviews and merges.</p></div>
+    <div class="box"><h4>GitHub main <b class="pill live">Live</b></h4><p>The merged code on <code>main</code>.</p></div>
+    <div class="box"><h4>Render deploy <b class="pill live">Live</b></h4><p>Auto-deploy on push; runs <code>npm start</code>; seeds if empty.</p></div>
+    <div class="box"><h4>Live URL <b class="pill live">Live</b></h4><p>https://&lt;your-service&gt;.onrender.com</p></div>
+  </div>
+
+  <h2>Key runtime flows</h2>
+  <div class="flows">
+    <section class="flow">
+      <h3>1 · A student borrows a book</h3>
+      <ol>
+        <li>The student presses <b>Borrow</b> on a book card and confirms (<code>public/js/app.js</code> → <code>catalogView</code>).</li>
+        <li>The browser sends <code>POST /api/loans { bookId }</code> with the login cookie.</li>
+        <li><code>requireAuth</code> verifies the signed token and loads the user.</li>
+        <li><code>loanController.create</code> validates the body (400 if <code>bookId</code> is missing).</li>
+        <li><code>loanService.borrowBook</code> loads the student's loans and calls <code>checkBorrowEligibility</code>: 3-book limit, no overdue books, unpaid fines under ₱100 (409 with reasons if not).</li>
+        <li>In one transaction it picks an available copy, inserts the loan with <code>computeDueDate</code> (+7 days) and marks the copy <code>borrowed</code>.</li>
+        <li>A <code>loan:created</code> event is emitted; its listener appends a line to <code>logs/events.log</code> with <code>fs.appendFile</code>.</li>
+        <li>The API answers <b>201</b> with the loan; the page shows the due date and refreshes the student's standing.</li>
+      </ol>
+    </section>
+    <section class="flow">
+      <h3>2 · A late book is returned and the fine is paid</h3>
+      <ol>
+        <li>The librarian presses <b>Return</b> on the overdue list; the dialog shows the fine so far.</li>
+        <li><code>PATCH /api/loans/:id/return</code> → <code>requireRole('librarian')</code>.</li>
+        <li><code>loanService.returnLoan</code> checks the loan exists (404) and is still open (409).</li>
+        <li><code>computeOverdueDays</code> counts late days (a partial day counts as one); <code>computeFine</code> multiplies by ₱5 and caps at ₱200.</li>
+        <li>In one transaction the loan gets <code>returned_at</code> and <code>fine_amount</code>, and the copy becomes <code>available</code>.</li>
+        <li>When the student pays at the desk, the librarian presses <b>Mark paid</b> → <code>PATCH /api/loans/:id/pay</code> sets <code>fine_paid</code>.</li>
+      </ol>
+    </section>
+    <section class="flow">
+      <h3>3 · Overdue notices are sent</h3>
+      <ol>
+        <li>The librarian presses <b>Send overdue notices</b> → <code>POST /api/notices/overdue</code>.</li>
+        <li><code>noticeService.sendOverdueNotices</code> lists open loans and keeps those past due.</li>
+        <li>Loans already notified in the last 24 hours are skipped.</li>
+        <li><code>buildOverdueNotice</code> writes the subject and message with days late and fine so far.</li>
+        <li>With <code>RESEND_API_KEY</code> the notice is emailed; otherwise it is saved to <code>notices/</code> as "simulated". A failed send is stored as "failed" and does not stop the others.</li>
+        <li>Each notice is saved in the <code>notices</code> table; students see theirs under <b>My notices</b>.</li>
+      </ol>
+    </section>
+    <section class="flow">
+      <h3>4 · ISBN lookup from Open Library</h3>
+      <ol>
+        <li>In <b>Add book</b>, the librarian types an ISBN and presses <b>Fill from Open Library</b>.</li>
+        <li><code>GET /api/books/lookup/:isbn</code> → <code>openLibrary.lookupIsbn</code> checks the ISBN check digit first (400).</li>
+        <li>A cached answer under 24 h old is returned without calling the API.</li>
+        <li>Otherwise <code>fetch</code> calls Open Library with a 5-second timeout in a <code>.then().catch().finally()</code> chain.</li>
+        <li>Not found → 404, timeout → 504, other failures → 502, each with a message telling the librarian to type the details manually.</li>
+      </ol>
+    </section>
+  </div>
+
+  <h2>Not built yet</h2>
+  <div class="boxes">
+    <div class="box"><h4>Scheduled notices <b class="pill planned">Planned</b></h4><p>Notices are sent when a librarian presses the button; a daily automatic job is not built.</p></div>
+    <div class="box"><h4>Reservations / holds <b class="pill planned">Planned</b></h4><p>Students cannot yet queue for a book whose copies are all out.</p></div>
+    <div class="box"><h4>Barcode scanning <b class="pill planned">Planned</b></h4><p>Copies are chosen from a list; no scanner input yet.</p></div>
+    <div class="box"><h4>Online fine payment <b class="pill planned">Planned</b></h4><p>Not required for this case; fines are paid at the desk.</p></div>
+  </div>
+
+  <footer>Pangasinan State University · BSIT IV · ELEC3 (Node.js) · SY 2026-2027. Colors: green = Live, gray = Inactive, amber = Simulated, indigo = Planned.</footer>
+</div>
+</body>
+</html>
