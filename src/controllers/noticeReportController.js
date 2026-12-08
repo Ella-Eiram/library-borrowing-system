@@ -1,0 +1,53 @@
+// /api/notices and /api/reports
+import path from 'node:path';
+import * as Loans from '../models/loanModel.js';
+import { sendOverdueNotices } from '../services/noticeService.js';
+import { dashboardSummary, exportMostBorrowedCsv, mostBorrowed } from '../services/reportService.js';
+import { badRequest, forbidden, notFound } from '../utils/httpError.js';
+import { validateId } from '../utils/validators.js';
+
+export async function listNotices(req, res) {
+  const userId = req.user.role === 'student' ? req.user.id : undefined;
+  res.json(await Loans.listNotices(req.app.locals.db, { userId }));
+}
+
+export async function sendOverdue(req, res) {
+  const result = await sendOverdueNotices(req.app.locals.db);
+  res.status(result.created > 0 ? 201 : 200).json(result);
+}
+
+export async function removeNotice(req, res) {
+  const id = validateId(req.params.id, 'Notice id');
+  const notice = await Loans.findNoticeById(req.app.locals.db, id);
+  if (!notice) throw notFound(`Notice #${id} was not found.`);
+  if (req.user.role === 'student') throw forbidden();
+  await Loans.deleteNotice(req.app.locals.db, id);
+  res.status(204).end();
+}
+
+function readRange(query) {
+  const range = {};
+  for (const key of ['from', 'to']) {
+    if (!query[key]) continue;
+    const d = new Date(query[key]);
+    if (Number.isNaN(d.getTime())) throw badRequest(`"${key}" must be a date like 2026-12-01`);
+    range[key] = key === 'to' ? new Date(d.getTime() + 86399999).toISOString() : d.toISOString();
+  }
+  if (range.from && range.to && range.from > range.to) throw badRequest('"from" must be before "to"');
+  return range;
+}
+
+export async function summary(req, res) {
+  res.json(await dashboardSummary(req.app.locals.db));
+}
+
+export async function mostBorrowedReport(req, res) {
+  const limit = req.query.limit ? Number(req.query.limit) : 10;
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw badRequest('limit must be a whole number from 1 to 100');
+  res.json(await mostBorrowed(req.app.locals.db, { ...readRange(req.query), limit }));
+}
+
+export async function mostBorrowedCsv(req, res) {
+  const file = await exportMostBorrowedCsv(req.app.locals.db, readRange(req.query));
+  res.download(file, path.basename(file));
+}
