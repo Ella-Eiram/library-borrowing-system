@@ -2,7 +2,7 @@
 
 Borrow books, track due dates and fines automatically, list overdue books, send overdue notices, and see the most-borrowed titles.
 
-**Live URL:** https://YOUR-SERVICE.onrender.com  ·  **Architecture:** https://YOUR-SERVICE.onrender.com/architecture  ·  **Compare page:** https://YOUR-SERVICE.onrender.com/compare
+**Live URL:** https://library-borrowing-system-67r2.onrender.com  ·  **Architecture:** https://Ella-Eiram.onrender.com/architecture  ·  **Compare page:** https://Ella-Eiram.onrender.com/compare
 
 ELEC3 Node.js Case Study **CS-12** · ELEC3-A Group 4 · Pangasinan State University · BSIT IV · SY 2026-2027
 
