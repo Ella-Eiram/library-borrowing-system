@@ -1,0 +1,178 @@
+
+> library-borrowing-system@1.0.0 test
+> node --test
+
+2026-12-13T15:52:31.209Z POST /api/auth/login 200 21.5ms
+2026-12-13T15:52:31.236Z POST /api/auth/login 200 20.6ms
+2026-12-13T15:52:31.258Z POST /api/auth/register 201 19.3ms
+▶ auth
+  [32m✔ POST /auth/register creates a student (201) [90m(21.890375ms)[39m[39m
+2026-12-13T15:52:31.261Z POST /api/auth/register 400 0.4ms
+  [32m✔ POST /auth/register rejects a weak password (400) [90m(2.557625ms)[39m[39m
+2026-12-13T15:52:31.282Z POST /api/auth/register 409 19.1ms
+  [32m✔ POST /auth/register with a used email (409) [90m(21.049917ms)[39m[39m
+2026-12-13T15:52:31.303Z POST /api/auth/login 401 18.7ms
+  [32m✔ wrong password (401) [90m(20.801ms)[39m[39m
+2026-12-13T15:52:31.305Z GET /api/loans 401 0.3ms
+2026-12-13T15:52:31.307Z GET /api/users 403 0.2ms
+  [32m✔ no token (401) and wrong role (403) [90m(4.017917ms)[39m[39m
+[32m✔ auth [90m(954.222917ms)[39m[39m
+2026-12-13T15:52:31.309Z GET /api/books 200 0.6ms
+▶ books
+  [32m✔ GET /books lists the catalog (200) [90m(2.548333ms)[39m[39m
+2026-12-13T15:52:31.312Z GET /api/books/9999 404 0.4ms
+  [32m✔ GET /books/:id unknown id (404) [90m(2.59925ms)[39m[39m
+2026-12-13T15:52:31.313Z POST /api/books 400 0.3ms
+  [32m✔ POST /books validates input (400) [90m(1.00175ms)[39m[39m
+2026-12-13T15:52:31.314Z POST /api/books 409 0.3ms
+2026-12-13T15:52:31.316Z POST /api/books 201 0.6ms
+2026-12-13T15:52:31.318Z PUT /api/books/31 200 0.3ms
+2026-12-13T15:52:31.320Z DELETE /api/books/31 204 0.3ms
+2026-12-13T15:52:31.322Z GET /api/books/31 404 0.2ms
+  [32m✔ POST, PUT, DELETE /books (201, 200, 204) [90m(8.579459ms)[39m[39m
+2026-12-13T15:52:31.324Z POST /api/books 403 0.1ms
+  [32m✔ students cannot add books (403) [90m(1.846459ms)[39m[39m
+[32m✔ books [90m(16.816ms)[39m[39m
+2026-12-13T15:52:31.325Z GET /api/books?available=true 200 0.3ms
+2026-12-13T15:52:31.328Z POST /api/loans 201 0.8ms
+▶ borrow, return and pay (main workflow)
+  [32m✔ a student borrows a book; it is due in 7 days (201) [90m(3.913792ms)[39m[39m
+2026-12-13T15:52:31.330Z GET /api/books?available=true 200 0.3ms
+2026-12-13T15:52:31.332Z POST /api/loans 409 0.3ms
+  [32m✔ the limit of 3 books is enforced (409) [90m(3.9655ms)[39m[39m
+2026-12-13T15:52:31.334Z POST /api/loans 400 0.1ms
+  [32m✔ POST /loans without a book (400) [90m(1.76375ms)[39m[39m
+2026-12-13T15:52:31.335Z GET /api/loans?status=overdue 200 0.3ms
+2026-12-13T15:52:31.336Z GET /api/books?available=true 200 0.3ms
+2026-12-13T15:52:31.338Z POST /api/loans 409 0.2ms
+  [32m✔ a student with an overdue book is blocked (409) [90m(4.174417ms)[39m[39m
+2026-12-13T15:52:31.340Z GET /api/loans?status=overdue 200 0.3ms
+2026-12-13T15:52:31.341Z PATCH /api/loans/45/return 200 0.4ms
+2026-12-13T15:52:31.342Z PATCH /api/loans/45/return 409 0.2ms
+2026-12-13T15:52:31.344Z PATCH /api/loans/45/pay 200 0.3ms
+  [32m✔ returning an overdue book computes the fine, then the fine is paid [90m(5.902959ms)[39m[39m
+2026-12-13T15:52:31.346Z GET /api/loans 200 0.2ms
+2026-12-13T15:52:31.347Z GET /api/auth/me 200 0.2ms
+  [32m✔ a student sees only their own loans [90m(3.504875ms)[39m[39m
+2026-12-13T15:52:31.349Z PATCH /api/loans/99999/return 404 0.2ms
+2026-12-13T15:52:31.351Z GET /api/loans?status=lost 400 0.4ms
+  [32m✔ unknown loan (404) and invalid status filter (400) [90m(4.443542ms)[39m[39m
+[32m✔ borrow, return and pay (main workflow) [90m(27.884584ms)[39m[39m
+2026-12-13T15:52:31.355Z GET /api/reports/most-borrowed?limit=5 200 1.0ms
+▶ reports and notices
+  [32m✔ GET /reports/most-borrowed (200) [90m(2.924459ms)[39m[39m
+2026-12-13T15:52:31.357Z GET /api/reports/most-borrowed?from=yesterday 400 0.4ms
+  [32m✔ GET /reports/most-borrowed with a bad date (400) [90m(2.383708ms)[39m[39m
+2026-12-13T15:52:31.359Z GET /api/notices 200 0.8ms
+2026-12-13T15:52:31.361Z GET /api/auth/me 200 0.7ms
+  [32m✔ GET /notices for a student returns only their notices [90m(4.44125ms)[39m[39m
+2026-12-13T15:52:31.364Z GET /api/nothing-here 404 0.2ms
+  [32m✔ unknown API route (404 JSON) [90m(2.150459ms)[39m[39m
+[32m✔ reports and notices [90m(12.116625ms)[39m[39m
+▶ hashPassword / verifyPassword
+  [32m✔ resolves to a salted hash that verifies [90m(49.145208ms)[39m[39m
+  [32m✔ the same password gets a different hash each time (random salt) [90m(42.002417ms)[39m[39m
+  [32m✔ rejects an empty password (rejected Promise) [90m(0.300667ms)[39m[39m
+  [32m✔ wrong password does not verify [90m(42.15975ms)[39m[39m
+  [32m✔ boundary: a malformed stored hash returns false instead of crashing [90m(0.198542ms)[39m[39m
+[32m✔ hashPassword / verifyPassword [90m(134.508583ms)[39m[39m
+▶ createToken / verifyToken
+  [32m✔ a fresh token verifies [90m(1.419167ms)[39m[39m
+  [32m✔ a tampered token is rejected [90m(0.090709ms)[39m[39m
+  [32m✔ boundary: an expired token is rejected [90m(0.076209ms)[39m[39m
+[32m✔ createToken / verifyToken [90m(1.686667ms)[39m[39m
+▶ buildOverdueNotice
+  [32m✔ names the book, the days late and the fine [90m(28.872333ms)[39m[39m
+  [32m✔ boundary: 1 day uses the singular "day" [90m(0.122166ms)[39m[39m
+[32m✔ buildOverdueNotice [90m(29.429125ms)[39m[39m
+▶ sendOverdueNotices (with a mocked email sender)
+  [32m✔ sends one notice per overdue loan [90m(2.573917ms)[39m[39m
+  [32m✔ does not send a second notice within 24 hours [90m(0.518042ms)[39m[39m
+Notice for loan 45 failed: SMTP down
+Notice for loan 52 failed: SMTP down
+Notice for loan 46 failed: SMTP down
+Notice for loan 47 failed: SMTP down
+Notice for loan 50 failed: SMTP down
+Notice for loan 49 failed: SMTP down
+Notice for loan 51 failed: SMTP down
+Notice for loan 48 failed: SMTP down
+  [32m✔ a failing email provider is recorded as failed, not a crash [90m(1.649458ms)[39m[39m
+  [32m✔ most-borrowed report ranks titles from the database [90m(0.712459ms)[39m[39m
+[32m✔ sendOverdueNotices (with a mocked email sender) [90m(808.48775ms)[39m[39m
+▶ CSV export helpers
+  [32m✔ quotes cells with commas and doubles inner quotes [90m(0.10125ms)[39m[39m
+  [32m✔ boundary: null becomes an empty cell [90m(0.048167ms)[39m[39m
+  [32m✔ builds a header line and one line per row [90m(0.069542ms)[39m[39m
+[32m✔ CSV export helpers [90m(0.315792ms)[39m[39m
+[open-library] ISBN 9780132350884 lookup took 17 ms
+[open-library] ISBN 9780132350884 lookup took 1 ms
+[open-library] ISBN 9780132350884 lookup took 0 ms
+[open-library] ISBN 9780132350884 lookup took 0 ms
+[open-library] ISBN 9780132350884 lookup took 1 ms
+▶ lookupIsbn (Open Library)
+  [32m✔ resolves with only the fields the system needs [90m(17.669334ms)[39m[39m
+  [32m✔ second lookup comes from the cache (no second API call) [90m(0.386167ms)[39m[39m
+  [32m✔ rejects with 404 when Open Library does not know the ISBN [90m(0.418ms)[39m[39m
+  [32m✔ rejects with 502 and a friendly message when the API is down [90m(0.24375ms)[39m[39m
+  [32m✔ rejects with 504 on a timeout [90m(0.865166ms)[39m[39m
+  [32m✔ rejects an invalid ISBN without calling the API [90m(0.218792ms)[39m[39m
+[32m✔ lookupIsbn (Open Library) [90m(20.428041ms)[39m[39m
+▶ mapOpenLibraryBook
+  [32m✔ boundary: missing optional fields become safe defaults [90m(0.484458ms)[39m[39m
+[32m✔ mapOpenLibraryBook [90m(0.565625ms)[39m[39m
+▶ computeDueDate
+  [32m✔ adds the loan days to the borrow date [90m(2.081625ms)[39m[39m
+  [32m✔ rejects zero or negative loan days [90m(0.277583ms)[39m[39m
+  [32m✔ rejects an invalid borrow date [90m(0.209917ms)[39m[39m
+  [32m✔ boundary: a 1-day loan is due exactly 24 hours later [90m(0.057916ms)[39m[39m
+[32m✔ computeDueDate [90m(3.414708ms)[39m[39m
+▶ computeOverdueDays
+  [32m✔ counts whole days late [90m(0.118458ms)[39m[39m
+  [32m✔ returns 0 (not a negative number) when returned early [90m(0.060291ms)[39m[39m
+  [32m✔ boundary: exactly on the due time is not late [90m(0.050292ms)[39m[39m
+  [32m✔ boundary: one minute late already counts as one day [90m(0.063084ms)[39m[39m
+[32m✔ computeOverdueDays [90m(0.442458ms)[39m[39m
+▶ computeFine
+  [32m✔ charges PHP 5 per late day [90m(0.119375ms)[39m[39m
+  [32m✔ rejects negative days [90m(0.100583ms)[39m[39m
+  [32m✔ rejects fractional days [90m(0.048625ms)[39m[39m
+  [32m✔ boundary: never more than the PHP 200 cap [90m(0.627875ms)[39m[39m
+  [32m✔ boundary: 0 days late is PHP 0 [90m(0.028875ms)[39m[39m
+[32m✔ computeFine [90m(1.027084ms)[39m[39m
+▶ getLoanStatus
+  [32m✔ returned loan [90m(0.074541ms)[39m[39m
+  [32m✔ overdue loan [90m(0.063125ms)[39m[39m
+  [32m✔ rejects a loan without a due date [90m(0.047875ms)[39m[39m
+  [32m✔ boundary: still active at the exact due time [90m(0.117709ms)[39m[39m
+[32m✔ getLoanStatus [90m(0.477125ms)[39m[39m
+▶ checkBorrowEligibility
+  [32m✔ allows a student in good standing [90m(1.096167ms)[39m[39m
+  [32m✔ blocks a student with an overdue book [90m(0.077208ms)[39m[39m
+  [32m✔ rejects missing numbers [90m(0.048042ms)[39m[39m
+  [32m✔ boundary: 2 loans may borrow, 3 loans (the limit) may not [90m(0.037583ms)[39m[39m
+  [32m✔ boundary: PHP 99 unpaid is allowed, PHP 100 is blocked [90m(0.03625ms)[39m[39m
+[32m✔ checkBorrowEligibility [90m(1.363042ms)[39m[39m
+▶ summarizeFines
+  [32m✔ adds paid and unpaid fines [90m(0.076666ms)[39m[39m
+  [32m✔ rejects a non-array [90m(0.032708ms)[39m[39m
+  [32m✔ boundary: an empty list is all zeros [90m(0.027834ms)[39m[39m
+[32m✔ summarizeFines [90m(0.177375ms)[39m[39m
+▶ rankMostBorrowed
+  [32m✔ ranks by times borrowed [90m(5.693375ms)[39m[39m
+  [32m✔ rejects a limit below 1 [90m(0.060959ms)[39m[39m
+  [32m✔ boundary: ties are sorted by title and the limit is respected [90m(0.040541ms)[39m[39m
+[32m✔ rankMostBorrowed [90m(5.849291ms)[39m[39m
+▶ normalizeIsbn
+  [32m✔ accepts a valid ISBN-13 with dashes [90m(0.136292ms)[39m[39m
+  [32m✔ accepts a valid ISBN-10 ending in X [90m(0.124625ms)[39m[39m
+  [32m✔ rejects a wrong check digit [90m(0.093333ms)[39m[39m
+  [32m✔ boundary: 12 digits is rejected [90m(0.111958ms)[39m[39m
+[32m✔ normalizeIsbn [90m(0.584833ms)[39m[39m
+[34mℹ tests 77[39m
+[34mℹ suites 19[39m
+[34mℹ pass 77[39m
+[34mℹ fail 0[39m
+[34mℹ cancelled 0[39m
+[34mℹ skipped 0[39m
+[34mℹ todo 0[39m
+[34mℹ duration_ms 1159.492917[39m
