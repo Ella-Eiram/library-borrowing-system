@@ -19,7 +19,7 @@ ELEC3 Node.js Case Study **CS-12** · ELEC3-A Group 4 · Pangasinan State Univer
 **Objectives**
 1. Keep a catalog of titles and of every physical copy (accession number, shelf, status).
 2. Record borrow and return transactions and compute due dates automatically (7 days).
-3. Compute fines automatically: ₱5 per late day (a partial day counts as a day), capped at ₱100 per book.
+3. Compute fines automatically: ₱100 for every late day, starting on the first day (a partial day counts as a day).
 4. Show an overdue list and generate overdue notices (email or saved file).
 5. Report the most-borrowed titles, with CSV export.
 6. Enforce borrowing rules: at most 3 books at a time, no borrowing with an overdue book or with ₱100+ unpaid fines.
@@ -58,6 +58,19 @@ Screenshots (replace with your own from the live site):
 |---|---|
 | ![Dashboard](public/screens/engineered-desktop.png) | ![Catalog on phone](public/screens/engineered-phone.png) |
 
+**Email setup (EmailJS, works on the live site).**
+1. Sign up at [emailjs.com](https://www.emailjs.com). **Email Services → Add New Service → Gmail → Connect Account** (sign in with the library Gmail, allow sending) → **Create Service**. Copy the **Service ID**.
+2. **Email Templates → Create New Template**. Subject: `{{subject}}`. Content (switch to *Code*): `{{{html}}}`. Settings on the right: **To Email** `{{to_email}}`, **From Name** `{{from_name}}`. Save and copy the **Template ID**.
+3. **Account → General**: copy the **Public Key** and **Private Key**. **Account → Security**: turn on **Allow EmailJS API for non-browser applications**.
+4. Put the four `EMAILJS_...` values in `.env` and in Render → Environment, then redeploy.
+
+**Optional: Gmail API instead of EmailJS.**
+1. [console.cloud.google.com](https://console.cloud.google.com) → create a project → *APIs & Services → Library* → enable **Gmail API**.
+2. *Google Auth Platform* → **Branding**: app name, your Gmail as support and developer email. **Audience**: External, then **Publish app** (in Testing, Google expires the token after 7 days). **Data access**: add scope `.../auth/gmail.send`.
+3. **Clients → Create client → Desktop app**; copy the Client ID and Client secret into `.env` with `GMAIL_USER`.
+4. `npm run gmail:token` → sign in with that Gmail → *Advanced → Go to (unsafe)* (normal for a student project) → **Continue**. Copy the printed `GMAIL_REFRESH_TOKEN` into `.env`.
+5. Add the same four `GMAIL_...` values in Render → Environment and redeploy.
+
 **Installing the app (PWA).** On the live site, Chrome or Edge shows **Install app** (top bar, or the install icon in the address bar); on Android use the menu → *Install app*; on iPhone/iPad tap **Share → Add to Home Screen**. The installed app opens in its own window, has a home-screen icon, and shows an offline page when there is no internet. Files: `public/manifest.webmanifest`, `public/sw.js`, `public/js/pwa.js`, `public/icons/`.
 
 ## 4. Tech stack
@@ -68,7 +81,7 @@ Screenshots (replace with your own from the live site):
 | Framework | Express 5 |
 | Database | SQLite through `sqlite3` + `sqlite` (async/await wrapper) |
 | Frontend | Plain HTML, CSS (light/dark mode) and ES-module JavaScript using `fetch` |
-| npm packages | `express`, `sqlite3`, `sqlite`, `helmet`, `cors`, `nodemailer` (Gmail email) (no devDependencies needed) |
+| npm packages | `express`, `sqlite3`, `sqlite`, `helmet`, `cors`, `nodemailer` (builds the email; App Password option) (no devDependencies needed) |
 | Built-in modules | `fs`, `fs/promises`, `path`, `url`, `crypto`, `events`, `node:test`, `node:assert` |
 | Testing | Node.js built-in test runner (`node --test`) |
 | Hosting | Render free web service |
@@ -89,7 +102,7 @@ Backend   helmet → cors → express.json → requestLogger → requireAuth →
           routes/ → controllers/ → services/ (rules, loanService, noticeService, reportService, openLibrary, auth, events) → models/
    │ SQL (async, ? placeholders)          │ HTTPS fetch, 5 s timeout, 24 h cache
 Data: SQLite (users, books, copies,   External: Open Library Books + Covers (live),
-      loans, notices) + logs/,                  Gmail email (live when App Password is set)
+      loans, notices) + logs/,                  EmailJS email via Gmail (live when keys are set)
       notices/, reports/ files
 ```
 
@@ -152,7 +165,7 @@ Base path `/api`. Bodies and responses are JSON. Errors always look like `{ "err
 | GET | `/reports/most-borrowed.csv?from=&to=` | Same report as a CSV download (saved in `reports/`) | – | `200 text/csv` | librarian |
 | GET | `/reports/loans.csv?status=&q=` | Loans as an Excel-friendly CSV (same filters as the Loans page) | – | `200 text/csv` · `400` | librarian |
 | GET | `/reports/fines.csv` | Every loan with a fine, plus total / paid / unpaid rows | – | `200 text/csv` | librarian |
-| GET | `/notices/status` | Which email service is on (`gmail`, `resend` or `file`) | – | `200 {provider}` | librarian |
+| GET | `/notices/status` | Which email service is on (`emailjs`, `gmail-api`, `gmail`, `resend` or `file`) | – | `200 {provider}` | librarian |
 
 ## 8. External APIs
 
@@ -160,7 +173,7 @@ Base path `/api`. Bodies and responses are JSON. Errors always look like `{ "err
 |---|---|---|---|
 | Open Library Books API | https://openlibrary.org/dev/docs/api/books | Fill title, author, publisher and year from an ISBN (`src/services/openLibrary.js`). Called from the server, 5 s timeout, 24 h cache, friendly 404/502/504 messages | No |
 | Open Library Covers API | https://openlibrary.org/dev/docs/api/covers | Book cover images by ISBN; placeholder letter when missing | No |
-| Gmail SMTP via `nodemailer` | https://nodemailer.com/usage/using-gmail | Sends borrow/return receipts, due-soon reminders and overdue notices from the library's Gmail to students' real email (`src/services/mailer.js`, `emailTemplates.js`). Needs a Gmail App Password. Works when the system runs on a laptop; Render's free plan blocks SMTP ports, so on the free live site sends are recorded as "failed". Without the settings, emails are saved in `notices/` as "simulated"; sample accounts (`@example.edu`) are never emailed | Yes (`GMAIL_APP_PASSWORD`) |
+| EmailJS REST API | https://www.emailjs.com/docs/rest-api/send/ | Sends borrow/return receipts, due-soon reminders and overdue notices through the library's Gmail (connected in EmailJS) to students' real email (`src/services/mailer.js`, `emailTemplates.js`). HTTPS, so it works on Render. Free: 200 emails/month. Optional fallbacks: Gmail API, Gmail App Password (laptop only), Resend. Without settings, emails are saved in `notices/` as "simulated"; sample accounts (`@example.edu`) are never emailed | Yes (public + private key) |
 
 **Payments:** none. Fines are paid in cash at the library desk and the librarian records the payment (`PATCH /api/loans/:id/pay`).
 
@@ -175,6 +188,7 @@ cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 npm start                   # installs dependencies (prestart), seeds an empty DB, starts on http://localhost:3000
 npm run dev                 # development: restarts on every save, reads .env
 npm run seed                # reset the database to the sample data
+npm run gmail:token         # one time: get GMAIL_REFRESH_TOKEN for the Gmail API
 npm test                    # run all tests
 ```
 
@@ -188,15 +202,22 @@ npm test                    # run all tests
 | `NODE_ENV` | no | development | `production` on Render (secure cookies) |
 | `SESSION_SECRET` | **yes in production** | dev-only value | Signs login tokens |
 | `DB_FILE` | no | `data/library.db` | SQLite file |
-| `GMAIL_USER` | no | empty | Gmail address that sends the emails |
-| `GMAIL_APP_PASSWORD` | with Gmail | empty | 16-letter App Password from myaccount.google.com/apppasswords (not the normal password) |
+| `EMAILJS_SERVICE_ID` | for email | empty | EmailJS → Email Services (the connected Gmail) |
+| `EMAILJS_TEMPLATE_ID` | for email | empty | EmailJS → Email Templates |
+| `EMAILJS_PUBLIC_KEY` | for email | empty | EmailJS → Account → API keys |
+| `EMAILJS_PRIVATE_KEY` | for email | empty | EmailJS → Account → API keys |
+| `GMAIL_USER` | Gmail API / App Password | empty | Gmail address that sends the emails (optional ways) |
+| `GMAIL_CLIENT_ID` | Gmail API | empty | OAuth client ID (Google Cloud, Desktop app) |
+| `GMAIL_CLIENT_SECRET` | Gmail API | empty | OAuth client secret |
+| `GMAIL_REFRESH_TOKEN` | Gmail API | empty | From `npm run gmail:token` |
+| `GMAIL_APP_PASSWORD` | laptop-only option | empty | 16-letter App Password (Render's free plan blocks this way) |
 | `MAIL_FROM_NAME` | no | University Library | Sender name |
 | `APP_URL` | no | Render URL / localhost | Address used in email links |
 | `RESEND_API_KEY` | no | empty | Alternative email API |
 | `MAIL_FROM` | no | `Library <onboarding@resend.dev>` | Sender of notices |
 | `LOAN_DAYS` | no | 7 | Loan length |
-| `FINE_PER_DAY` | no | 5 | Fine per late day (₱) |
-| `FINE_CAP` | no | 100 | Maximum fine per loan (₱) |
+| `FINE_PER_DAY` | no | 100 | Fine per late day (₱) |
+| `FINE_CAP` | no | 0 | Maximum fine per loan (₱); 0 = no maximum |
 | `MAX_ACTIVE_LOANS` | no | 3 | Books a student may hold |
 | `BLOCK_FINE_THRESHOLD` | no | 100 | Unpaid fines (₱) that block borrowing |
 
@@ -239,7 +260,7 @@ Every sample student uses `Student123` and every sample librarian uses `Libraria
 ## 12. Testing
 
 ```bash
-npm test                       # 96 tests, Node.js built-in runner
+npm test                       # 109 tests, Node.js built-in runner
 npm test > docs/test-results.txt
 npm run test:slop              # the same rule tests against ai-slop/rules.js
 ```
@@ -251,6 +272,8 @@ npm run test:slop              # the same rule tests against ai-slop/rules.js
 | `test/openLibrary.test.js` | External API with `mock.method(globalThis, 'fetch')`: success, cache, 404, 500, timeout, invalid ISBN |
 | `test/notices-reports.test.js` | Overdue notices and due-soon reminders with a mocked sender, once-a-day guard, failed sender, report ranking, loans/fines CSV, CSV formatter (BOM, CRLF, quoting, formula protection, PH dates) |
 | `test/email.test.js` | Email templates (borrow, return, reminder, overdue), HTML escaping, made-up addresses never emailed |
+| `test/emailjs.test.js` | EmailJS with `fetch` mocked: URL, keys, template variables; made-up addresses skipped; API error and timeout reported as failed |
+| `test/gmail-api.test.js` | Gmail API with `fetch` mocked: token exchange, send URL, Bearer token, MIME From/To/UTF-8 subject, token reuse, revoked token and API errors reported as failed |
 | `test/gmail.test.js` | Gmail sending with a fake connection: sender, recipient, App Password spaces removed, wrong password and timeout reported as failed |
 | `test/api.test.js` | Starts the app on a free port and calls endpoints with `fetch`: 200, 201, 204, 400, 401, 403, 404, 409; full borrow → return → pay workflow |
 
@@ -262,7 +285,7 @@ Platform: **Render** (free web service).
 
 1. Push the repository to GitHub.
 2. On render.com: **New → Blueprint**, choose the repository (uses `render.yaml`), or **New → Web Service** with build command `npm install` and start command `npm start`.
-3. Environment: `NODE_VERSION=22`, `NODE_ENV=production`, `SESSION_SECRET` (long random text), and for real email `GMAIL_USER` + `GMAIL_APP_PASSWORD`.
+3. Environment: `NODE_VERSION=22`, `NODE_ENV=production`, `SESSION_SECRET` (long random text), and for real email the four `EMAILJS_...` keys.
 4. Open the live URL, log in with a sample account, and test the main workflow and the ISBN lookup.
 5. Put the URL at the top of this README, in the repository's About box, and in the Remarks column of the sign-up sheet.
 
@@ -288,7 +311,7 @@ Free-tier limits: the service sleeps after 15 minutes without traffic and takes 
 | Accessibility | Low contrast, no labels, no focus styles | Labels, visible focus, skip link, live regions, light/dark contrast |
 | Responsiveness | 900 px table overflows on phones | Phone-first; tables become cards |
 | Performance | Static fake data | Indexed queries, 24 h API cache, lazy covers, debounced search |
-| Tests | None; rules fail **18 of 32** | **96 of 96** pass |
+| Tests | None; rules fail **21 of 34** | **109 of 109** pass |
 | Documentation | None | This README, architecture and compare pages |
 
 ## 15. AI usage disclosure

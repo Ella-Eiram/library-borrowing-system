@@ -7,304 +7,388 @@ TAP version 13
     # Subtest: POST /auth/register creates a student (201)
     ok 1 - POST /auth/register creates a student (201)
       ---
-      duration_ms: 33.114736
+      duration_ms: 39.629915
       type: 'test'
       ...
     # Subtest: POST /auth/register rejects a weak password (400)
     ok 2 - POST /auth/register rejects a weak password (400)
       ---
-      duration_ms: 3.087114
+      duration_ms: 4.378094
       type: 'test'
       ...
     # Subtest: POST /auth/register with a used email (409)
     ok 3 - POST /auth/register with a used email (409)
       ---
-      duration_ms: 36.753274
+      duration_ms: 38.563753
       type: 'test'
       ...
     # Subtest: wrong password (401)
     ok 4 - wrong password (401)
       ---
-      duration_ms: 31.220509
+      duration_ms: 53.635605
       type: 'test'
       ...
     # Subtest: no token (401) and wrong role (403)
     ok 5 - no token (401) and wrong role (403)
       ---
-      duration_ms: 4.072289
+      duration_ms: 6.03154
       type: 'test'
       ...
     1..5
 ok 1 - auth
   ---
-  duration_ms: 1586.594793
+  duration_ms: 1816.692497
   type: 'suite'
   ...
 # Subtest: books
     # Subtest: GET /books lists the catalog (200)
     ok 1 - GET /books lists the catalog (200)
       ---
-      duration_ms: 4.487325
+      duration_ms: 7.654198
       type: 'test'
       ...
     # Subtest: GET /books/:id unknown id (404)
     ok 2 - GET /books/:id unknown id (404)
       ---
-      duration_ms: 3.381036
+      duration_ms: 5.605864
       type: 'test'
       ...
     # Subtest: POST /books validates input (400)
     ok 3 - POST /books validates input (400)
       ---
-      duration_ms: 2.152321
+      duration_ms: 5.742605
       type: 'test'
       ...
     # Subtest: POST, PUT, DELETE /books (201, 200, 204)
     ok 4 - POST, PUT, DELETE /books (201, 200, 204)
       ---
-      duration_ms: 17.939921
+      duration_ms: 25.641937
       type: 'test'
       ...
     # Subtest: students cannot add books (403)
     ok 5 - students cannot add books (403)
       ---
-      duration_ms: 1.485819
+      duration_ms: 2.524932
       type: 'test'
       ...
     1..5
 ok 2 - books
   ---
-  duration_ms: 29.897774
+  duration_ms: 47.802616
   type: 'suite'
   ...
 # Subtest: borrow, return and pay (main workflow)
     # Subtest: a student borrows a book; it is due in 7 days (201)
     ok 1 - a student borrows a book; it is due in 7 days (201)
       ---
-      duration_ms: 7.422601
+      duration_ms: 12.270784
       type: 'test'
       ...
     # Subtest: the limit of 3 books is enforced (409)
     ok 2 - the limit of 3 books is enforced (409)
       ---
-      duration_ms: 5.206997
+      duration_ms: 6.978578
       type: 'test'
       ...
     # Subtest: POST /loans without a book (400)
     ok 3 - POST /loans without a book (400)
       ---
-      duration_ms: 1.47968
+      duration_ms: 2.816925
       type: 'test'
       ...
     # Subtest: a student with an overdue book is blocked (409)
     ok 4 - a student with an overdue book is blocked (409)
       ---
-      duration_ms: 5.54226
+      duration_ms: 8.803961
       type: 'test'
       ...
     # Subtest: returning an overdue book computes the fine, then the fine is paid
     ok 5 - returning an overdue book computes the fine, then the fine is paid
       ---
-      duration_ms: 7.553014
+      duration_ms: 12.300553
       type: 'test'
       ...
     # Subtest: a student sees only their own loans
     ok 6 - a student sees only their own loans
       ---
-      duration_ms: 3.156403
+      duration_ms: 4.603117
       type: 'test'
       ...
     # Subtest: unknown loan (404) and invalid status filter (400)
     ok 7 - unknown loan (404) and invalid status filter (400)
       ---
-      duration_ms: 2.447236
+      duration_ms: 3.615856
       type: 'test'
       ...
     1..7
 ok 3 - borrow, return and pay (main workflow)
   ---
-  duration_ms: 33.154871
+  duration_ms: 52.059263
   type: 'suite'
   ...
 # Subtest: reports and notices
     # Subtest: GET /reports/most-borrowed (200)
     ok 1 - GET /reports/most-borrowed (200)
       ---
-      duration_ms: 4.394534
+      duration_ms: 7.14952
       type: 'test'
       ...
     # Subtest: GET /reports/most-borrowed with a bad date (400)
     ok 2 - GET /reports/most-borrowed with a bad date (400)
       ---
-      duration_ms: 1.464617
+      duration_ms: 2.329158
       type: 'test'
       ...
     # Subtest: GET /notices for a student returns only their notices
     ok 3 - GET /notices for a student returns only their notices
       ---
-      duration_ms: 2.755871
+      duration_ms: 3.887556
       type: 'test'
       ...
     # Subtest: unknown API route (404 JSON)
     ok 4 - unknown API route (404 JSON)
       ---
-      duration_ms: 1.030013
+      duration_ms: 2.011121
       type: 'test'
       ...
     1..4
 ok 4 - reports and notices
   ---
-  duration_ms: 9.837383
+  duration_ms: 15.691482
   type: 'suite'
   ...
 # Subtest: hashPassword / verifyPassword
     # Subtest: resolves to a salted hash that verifies
     ok 1 - resolves to a salted hash that verifies
       ---
-      duration_ms: 77.070208
+      duration_ms: 84.256094
       type: 'test'
       ...
     # Subtest: the same password gets a different hash each time (random salt)
     ok 2 - the same password gets a different hash each time (random salt)
       ---
-      duration_ms: 71.793164
+      duration_ms: 73.85404
       type: 'test'
       ...
     # Subtest: rejects an empty password (rejected Promise)
     ok 3 - rejects an empty password (rejected Promise)
       ---
-      duration_ms: 0.549852
+      duration_ms: 0.588732
       type: 'test'
       ...
     # Subtest: wrong password does not verify
     ok 4 - wrong password does not verify
       ---
-      duration_ms: 62.025078
+      duration_ms: 64.251842
       type: 'test'
       ...
     # Subtest: boundary: a malformed stored hash returns false instead of crashing
     ok 5 - boundary: a malformed stored hash returns false instead of crashing
       ---
-      duration_ms: 0.281224
+      duration_ms: 0.360766
       type: 'test'
       ...
     1..5
 ok 5 - hashPassword / verifyPassword
   ---
-  duration_ms: 212.695392
+  duration_ms: 224.567043
   type: 'suite'
   ...
 # Subtest: createToken / verifyToken
     # Subtest: a fresh token verifies
     ok 1 - a fresh token verifies
       ---
-      duration_ms: 0.695442
+      duration_ms: 0.894342
       type: 'test'
       ...
     # Subtest: a tampered token is rejected
     ok 2 - a tampered token is rejected
       ---
-      duration_ms: 0.193447
+      duration_ms: 0.269197
       type: 'test'
       ...
     # Subtest: boundary: an expired token is rejected
     ok 3 - boundary: an expired token is rejected
       ---
-      duration_ms: 0.221305
+      duration_ms: 0.349644
       type: 'test'
       ...
     1..3
 ok 6 - createToken / verifyToken
   ---
-  duration_ms: 1.379687
+  duration_ms: 1.768441
   type: 'suite'
   ...
 # Subtest: email templates
     # Subtest: borrow receipt names the book and the due date
     ok 1 - borrow receipt names the book and the due date
       ---
-      duration_ms: 11.876356
+      duration_ms: 17.956138
       type: 'test'
       ...
     # Subtest: late return receipt shows the fine
     ok 2 - late return receipt shows the fine
       ---
-      duration_ms: 0.561407
+      duration_ms: 0.685539
       type: 'test'
       ...
     # Subtest: boundary: on-time return has no fine
     ok 3 - boundary: on-time return has no fine
       ---
-      duration_ms: 0.324399
+      duration_ms: 0.548755
       type: 'test'
       ...
     # Subtest: reminder and overdue subjects start with the words used to avoid duplicates
     ok 4 - reminder and overdue subjects start with the words used to avoid duplicates
       ---
-      duration_ms: 0.676079
+      duration_ms: 0.839097
       type: 'test'
       ...
     # Subtest: text in emails is escaped in HTML
     ok 5 - text in emails is escaped in HTML
       ---
-      duration_ms: 0.582616
+      duration_ms: 0.879477
       type: 'test'
       ...
     1..5
 ok 7 - email templates
   ---
-  duration_ms: 14.695049
+  duration_ms: 21.966987
   type: 'suite'
   ...
 # Subtest: isDeliverable
     # Subtest: real addresses are deliverable
     ok 1 - real addresses are deliverable
       ---
-      duration_ms: 0.335602
+      duration_ms: 0.54644
       type: 'test'
       ...
     # Subtest: sample (made-up) addresses are never emailed
     ok 2 - sample (made-up) addresses are never emailed
       ---
-      duration_ms: 1.164784
+      duration_ms: 1.9825
       type: 'test'
       ...
     # Subtest: boundary: empty or missing email
     ok 3 - boundary: empty or missing email
       ---
-      duration_ms: 0.18523
+      duration_ms: 0.185322
       type: 'test'
       ...
     1..3
 ok 8 - isDeliverable
   ---
-  duration_ms: 1.917062
+  duration_ms: 3.013931
   type: 'suite'
   ...
 # Subtest: sendMail without an email key
     # Subtest: saves the email as a file and reports "simulated"
     ok 1 - saves the email as a file and reports "simulated"
       ---
-      duration_ms: 9.416269
+      duration_ms: 13.760853
       type: 'test'
       ...
     1..1
 ok 9 - sendMail without an email key
   ---
-  duration_ms: 9.583135
+  duration_ms: 13.959537
   type: 'suite'
   ...
+# Subtest: sendMail with EmailJS
+    # Subtest: is used when the four EmailJS settings are present
+    ok 1 - is used when the four EmailJS settings are present
+      ---
+      duration_ms: 0.744408
+      type: 'test'
+      ...
+    # Subtest: posts the email to EmailJS with the keys and template variables
+    ok 2 - posts the email to EmailJS with the keys and template variables
+      ---
+      duration_ms: 17.046004
+      type: 'test'
+      ...
+# [mail] could not send "x" to student@gmail.com: EmailJS returned 403 API calls are disabled for non-browser applications
+# [mail] could not send "x" to student@gmail.com: timed out
+    # Subtest: sample (made-up) addresses are never sent to EmailJS
+    ok 3 - sample (made-up) addresses are never sent to EmailJS
+      ---
+      duration_ms: 5.458578
+      type: 'test'
+      ...
+    # Subtest: an EmailJS error (for example API not allowed for servers) is reported as failed
+    ok 4 - an EmailJS error (for example API not allowed for servers) is reported as failed
+      ---
+      duration_ms: 2.14517
+      type: 'test'
+      ...
+    # Subtest: boundary: a timeout is reported as failed
+    ok 5 - boundary: a timeout is reported as failed
+      ---
+      duration_ms: 0.573954
+      type: 'test'
+      ...
+    1..5
+ok 10 - sendMail with EmailJS
+  ---
+  duration_ms: 27.068261
+  type: 'suite'
+  ...
+# Subtest: sendMail with the Gmail API
+    # Subtest: is chosen first when the Gmail API settings are present
+    ok 1 - is chosen first when the Gmail API settings are present
+      ---
+      duration_ms: 1.380591
+      type: 'test'
+      ...
+    # Subtest: gets an access token, then sends the email from the library Gmail
+    ok 2 - gets an access token, then sends the email from the library Gmail
+      ---
+      duration_ms: 33.328359
+      type: 'test'
+      ...
+    # Subtest: reuses the access token for the next email (one sign-in per hour)
+    ok 3 - reuses the access token for the next email (one sign-in per hour)
+      ---
+      duration_ms: 7.062153
+      type: 'test'
+      ...
+    # Subtest: an expired or revoked refresh token is reported as failed, not thrown
+    ok 4 - an expired or revoked refresh token is reported as failed, not thrown
+      ---
+      duration_ms: 2.98097
+      type: 'test'
+      ...
+    # Subtest: a Gmail API error is reported as failed
+    ok 5 - a Gmail API error is reported as failed
+      ---
+      duration_ms: 1.832305
+      type: 'test'
+      ...
+    # Subtest: sample (made-up) addresses never reach Google
+    ok 6 - sample (made-up) addresses never reach Google
+      ---
+      duration_ms: 10.501038
+      type: 'test'
+      ...
+    1..6
+ok 11 - sendMail with the Gmail API
+  ---
+  duration_ms: 58.681097
+  type: 'suite'
+  ...
+# [mail] could not send "x" to student@gmail.com: Google sign-in returned 400 {"error":"invalid_grant"}
+# [mail] could not send "x" to student@gmail.com: Gmail API returned 403 {"error":{"message":"Insufficient Permission"}}
 # Subtest: sendMail with GMAIL_USER + GMAIL_APP_PASSWORD
     # Subtest: uses Gmail, and the spaces Google shows in the App Password are removed
     ok 1 - uses Gmail, and the spaces Google shows in the App Password are removed
       ---
-      duration_ms: 0.493887
+      duration_ms: 0.505847
       type: 'test'
       ...
     # Subtest: sends from the library Gmail to the student
     ok 2 - sends from the library Gmail to the student
       ---
-      duration_ms: 0.851172
+      duration_ms: 1.022654
       type: 'test'
       ...
 # [mail] could not send "x" to student@gmail.com: Invalid login: 535 Username and Password not accepted
@@ -312,57 +396,57 @@ ok 9 - sendMail without an email key
     # Subtest: sample (made-up) addresses are never sent through Gmail
     ok 3 - sample (made-up) addresses are never sent through Gmail
       ---
-      duration_ms: 4.593668
+      duration_ms: 5.240574
       type: 'test'
       ...
     # Subtest: a wrong App Password is reported as failed, not thrown
     ok 4 - a wrong App Password is reported as failed, not thrown
       ---
-      duration_ms: 0.467551
+      duration_ms: 0.65115
       type: 'test'
       ...
     # Subtest: boundary: a blocked or slow connection is reported as failed
     ok 5 - boundary: a blocked or slow connection is reported as failed
       ---
-      duration_ms: 0.166893
+      duration_ms: 0.232857
       type: 'test'
       ...
     1..5
-ok 10 - sendMail with GMAIL_USER + GMAIL_APP_PASSWORD
+ok 12 - sendMail with GMAIL_USER + GMAIL_APP_PASSWORD
   ---
-  duration_ms: 7.317876
+  duration_ms: 8.521395
   type: 'suite'
   ...
 # Subtest: buildOverdueNotice
     # Subtest: names the book, the days late and the fine
     ok 1 - names the book, the days late and the fine
       ---
-      duration_ms: 11.352436
+      duration_ms: 12.328063
       type: 'test'
       ...
     # Subtest: boundary: 1 day uses the singular "day"
     ok 2 - boundary: 1 day uses the singular "day"
       ---
-      duration_ms: 0.391149
+      duration_ms: 0.385547
       type: 'test'
       ...
     1..2
-ok 11 - buildOverdueNotice
+ok 13 - buildOverdueNotice
   ---
-  duration_ms: 12.336451
+  duration_ms: 13.357933
   type: 'suite'
   ...
 # Subtest: notices and CSV exports on the sample data
     # Subtest: sends one notice per overdue loan
     ok 1 - sends one notice per overdue loan
       ---
-      duration_ms: 17.343202
+      duration_ms: 9.076843
       type: 'test'
       ...
     # Subtest: does not send a second overdue notice within 24 hours
     ok 2 - does not send a second overdue notice within 24 hours
       ---
-      duration_ms: 2.195861
+      duration_ms: 2.592987
       type: 'test'
       ...
 # Notice for loan 45 failed: API down
@@ -376,386 +460,398 @@ ok 11 - buildOverdueNotice
     # Subtest: a failing email provider is recorded as failed, not a crash
     ok 3 - a failing email provider is recorded as failed, not a crash
       ---
-      duration_ms: 8.88571
+      duration_ms: 13.138072
       type: 'test'
       ...
     # Subtest: due-soon reminders go to loans due within a day, at most once a day
     ok 4 - due-soon reminders go to loans due within a day, at most once a day
       ---
-      duration_ms: 2.857828
+      duration_ms: 3.518327
       type: 'test'
       ...
     # Subtest: loans CSV: header, one row per loan, money as a number
     ok 5 - loans CSV: header, one row per loan, money as a number
       ---
-      duration_ms: 5.751333
+      duration_ms: 6.642544
       type: 'test'
       ...
     # Subtest: fines CSV ends with paid and unpaid totals
     ok 6 - fines CSV ends with paid and unpaid totals
       ---
-      duration_ms: 17.171724
+      duration_ms: 13.756646
       type: 'test'
       ...
     # Subtest: most-borrowed report ranks titles from the database
     ok 7 - most-borrowed report ranks titles from the database
       ---
-      duration_ms: 2.496159
+      duration_ms: 2.836364
       type: 'test'
       ...
     1..7
-ok 12 - notices and CSV exports on the sample data
+ok 14 - notices and CSV exports on the sample data
   ---
-  duration_ms: 1447.9534
+  duration_ms: 1474.773116
   type: 'suite'
   ...
 # Subtest: CSV formatter (src/utils/csv.js)
     # Subtest: quotes cells with commas and doubles inner quotes
     ok 1 - quotes cells with commas and doubles inner quotes
       ---
-      duration_ms: 0.218385
+      duration_ms: 0.241629
       type: 'test'
       ...
     # Subtest: boundary: null becomes an empty cell
     ok 2 - boundary: null becomes an empty cell
       ---
-      duration_ms: 0.068661
+      duration_ms: 0.092546
       type: 'test'
       ...
     # Subtest: blocks spreadsheet formulas but keeps negative numbers
     ok 3 - blocks spreadsheet formulas but keeps negative numbers
       ---
-      duration_ms: 0.199313
+      duration_ms: 0.132934
       type: 'test'
       ...
     # Subtest: starts with a BOM, uses CRLF line endings and applies formatters
     ok 4 - starts with a BOM, uses CRLF line endings and applies formatters
       ---
-      duration_ms: 0.161192
+      duration_ms: 0.120126
       type: 'test'
       ...
     # Subtest: dates are written in Philippine time
     ok 5 - dates are written in Philippine time
       ---
-      duration_ms: 0.36166
+      duration_ms: 0.352531
       type: 'test'
       ...
     1..5
-ok 13 - CSV formatter (src/utils/csv.js)
+ok 15 - CSV formatter (src/utils/csv.js)
   ---
-  duration_ms: 1.172158
+  duration_ms: 1.06419
   type: 'suite'
   ...
 # Subtest: lookupIsbn (Open Library)
     # Subtest: resolves with only the fields the system needs
     ok 1 - resolves with only the fields the system needs
       ---
-      duration_ms: 22.626426
+      duration_ms: 36.759036
       type: 'test'
       ...
     # Subtest: second lookup comes from the cache (no second API call)
     ok 2 - second lookup comes from the cache (no second API call)
       ---
-      duration_ms: 0.800226
+      duration_ms: 1.712449
       type: 'test'
       ...
     # Subtest: rejects with 404 when Open Library does not know the ISBN
     ok 3 - rejects with 404 when Open Library does not know the ISBN
       ---
-      duration_ms: 1.143223
+      duration_ms: 2.152115
       type: 'test'
       ...
     # Subtest: rejects with 502 and a friendly message when the API is down
     ok 4 - rejects with 502 and a friendly message when the API is down
       ---
-      duration_ms: 0.751104
+      duration_ms: 1.357536
       type: 'test'
       ...
     # Subtest: rejects with 504 on a timeout
     ok 5 - rejects with 504 on a timeout
       ---
-      duration_ms: 0.319865
+      duration_ms: 0.707407
       type: 'test'
       ...
     # Subtest: rejects an invalid ISBN without calling the API
     ok 6 - rejects an invalid ISBN without calling the API
       ---
-      duration_ms: 0.368288
+      duration_ms: 0.565704
       type: 'test'
       ...
     1..6
-ok 14 - lookupIsbn (Open Library)
+ok 16 - lookupIsbn (Open Library)
   ---
-  duration_ms: 27.402312
+  duration_ms: 44.844838
   type: 'suite'
   ...
 # Subtest: mapOpenLibraryBook
     # Subtest: boundary: missing optional fields become safe defaults
     ok 1 - boundary: missing optional fields become safe defaults
       ---
-      duration_ms: 0.780133
+      duration_ms: 1.256343
       type: 'test'
       ...
     1..1
-ok 15 - mapOpenLibraryBook
+ok 17 - mapOpenLibraryBook
   ---
-  duration_ms: 0.996948
+  duration_ms: 1.564229
   type: 'suite'
   ...
 # Subtest: computeDueDate
     # Subtest: adds the loan days to the borrow date
     ok 1 - adds the loan days to the borrow date
       ---
-      duration_ms: 0.848816
+      duration_ms: 1.096882
       type: 'test'
       ...
     # Subtest: rejects zero or negative loan days
     ok 2 - rejects zero or negative loan days
       ---
-      duration_ms: 0.36063
+      duration_ms: 0.472154
       type: 'test'
       ...
     # Subtest: rejects an invalid borrow date
     ok 3 - rejects an invalid borrow date
       ---
-      duration_ms: 0.119946
+      duration_ms: 0.164187
       type: 'test'
       ...
     # Subtest: boundary: a 1-day loan is due exactly 24 hours later
     ok 4 - boundary: a 1-day loan is due exactly 24 hours later
       ---
-      duration_ms: 0.071339
+      duration_ms: 0.112671
       type: 'test'
       ...
     1..4
-ok 16 - computeDueDate
+ok 18 - computeDueDate
   ---
-  duration_ms: 2.001904
+  duration_ms: 2.790413
   type: 'suite'
   ...
 # Subtest: computeOverdueDays
     # Subtest: counts whole days late
     ok 1 - counts whole days late
       ---
-      duration_ms: 0.110784
+      duration_ms: 0.158877
       type: 'test'
       ...
     # Subtest: returns 0 (not a negative number) when returned early
     ok 2 - returns 0 (not a negative number) when returned early
       ---
-      duration_ms: 0.055385
+      duration_ms: 0.082478
       type: 'test'
       ...
     # Subtest: boundary: exactly on the due time is not late
     ok 3 - boundary: exactly on the due time is not late
       ---
-      duration_ms: 0.093478
+      duration_ms: 0.133534
       type: 'test'
       ...
     # Subtest: boundary: one minute late already counts as one day
     ok 4 - boundary: one minute late already counts as one day
       ---
-      duration_ms: 0.207832
+      duration_ms: 0.262537
       type: 'test'
       ...
     1..4
-ok 17 - computeOverdueDays
+ok 19 - computeOverdueDays
   ---
-  duration_ms: 0.655191
+  duration_ms: 0.900955
   type: 'suite'
   ...
 # Subtest: computeFine
-    # Subtest: charges PHP 5 per late day
-    ok 1 - charges PHP 5 per late day
+    # Subtest: starts at PHP 100 on the first late day
+    ok 1 - starts at PHP 100 on the first late day
       ---
-      duration_ms: 0.158917
+      duration_ms: 0.24839
+      type: 'test'
+      ...
+    # Subtest: charges PHP 100 for every late day
+    ok 2 - charges PHP 100 for every late day
+      ---
+      duration_ms: 0.175264
       type: 'test'
       ...
     # Subtest: rejects negative days
-    ok 2 - rejects negative days
+    ok 3 - rejects negative days
       ---
-      duration_ms: 0.14175
+      duration_ms: 0.157883
       type: 'test'
       ...
     # Subtest: rejects fractional days
-    ok 3 - rejects fractional days
+    ok 4 - rejects fractional days
       ---
-      duration_ms: 0.063364
+      duration_ms: 1.135014
       type: 'test'
       ...
-    # Subtest: boundary: never more than the PHP 100 cap
-    ok 4 - boundary: never more than the PHP 100 cap
+    # Subtest: boundary: no maximum by default (30 days = PHP 3,000)
+    ok 5 - boundary: no maximum by default (30 days = PHP 3,000)
       ---
-      duration_ms: 0.046636
+      duration_ms: 0.094685
+      type: 'test'
+      ...
+    # Subtest: boundary: an optional cap stops the fine at that amount
+    ok 6 - boundary: an optional cap stops the fine at that amount
+      ---
+      duration_ms: 0.067617
       type: 'test'
       ...
     # Subtest: boundary: 0 days late is PHP 0
-    ok 5 - boundary: 0 days late is PHP 0
+    ok 7 - boundary: 0 days late is PHP 0
       ---
-      duration_ms: 0.138524
+      duration_ms: 0.04725
       type: 'test'
       ...
-    1..5
-ok 18 - computeFine
+    1..7
+ok 20 - computeFine
   ---
-  duration_ms: 1.748136
+  duration_ms: 2.187066
   type: 'suite'
   ...
 # Subtest: getLoanStatus
     # Subtest: returned loan
     ok 1 - returned loan
       ---
-      duration_ms: 0.166055
+      duration_ms: 0.118662
       type: 'test'
       ...
     # Subtest: overdue loan
     ok 2 - overdue loan
       ---
-      duration_ms: 0.052728
+      duration_ms: 0.054003
       type: 'test'
       ...
     # Subtest: rejects a loan without a due date
     ok 3 - rejects a loan without a due date
       ---
-      duration_ms: 0.056866
+      duration_ms: 0.070454
       type: 'test'
       ...
     # Subtest: boundary: still active at the exact due time
     ok 4 - boundary: still active at the exact due time
       ---
-      duration_ms: 0.032504
+      duration_ms: 0.045164
       type: 'test'
       ...
     1..4
-ok 19 - getLoanStatus
+ok 21 - getLoanStatus
   ---
-  duration_ms: 0.372202
+  duration_ms: 0.363207
   type: 'suite'
   ...
 # Subtest: checkBorrowEligibility
     # Subtest: allows a student in good standing
     ok 1 - allows a student in good standing
       ---
-      duration_ms: 0.601033
+      duration_ms: 0.790505
       type: 'test'
       ...
     # Subtest: blocks a student with an overdue book
     ok 2 - blocks a student with an overdue book
       ---
-      duration_ms: 0.115276
+      duration_ms: 0.150417
       type: 'test'
       ...
     # Subtest: rejects missing numbers
     ok 3 - rejects missing numbers
       ---
-      duration_ms: 0.071199
+      duration_ms: 0.154424
       type: 'test'
       ...
     # Subtest: boundary: 2 loans may borrow, 3 loans (the limit) may not
     ok 4 - boundary: 2 loans may borrow, 3 loans (the limit) may not
       ---
-      duration_ms: 0.078419
+      duration_ms: 0.122062
       type: 'test'
       ...
     # Subtest: boundary: PHP 99 unpaid is allowed, PHP 100 is blocked
     ok 5 - boundary: PHP 99 unpaid is allowed, PHP 100 is blocked
       ---
-      duration_ms: 0.050072
+      duration_ms: 0.076287
       type: 'test'
       ...
     1..5
-ok 20 - checkBorrowEligibility
+ok 22 - checkBorrowEligibility
   ---
-  duration_ms: 1.026469
+  duration_ms: 1.447333
   type: 'suite'
   ...
 # Subtest: summarizeFines
     # Subtest: adds paid and unpaid fines
     ok 1 - adds paid and unpaid fines
       ---
-      duration_ms: 0.097004
+      duration_ms: 0.148674
       type: 'test'
       ...
     # Subtest: rejects a non-array
     ok 2 - rejects a non-array
       ---
-      duration_ms: 0.042733
+      duration_ms: 0.064116
       type: 'test'
       ...
     # Subtest: boundary: an empty list is all zeros
     ok 3 - boundary: an empty list is all zeros
       ---
-      duration_ms: 0.034171
+      duration_ms: 0.047266
       type: 'test'
       ...
     1..3
-ok 21 - summarizeFines
+ok 23 - summarizeFines
   ---
-  duration_ms: 0.218507
+  duration_ms: 0.326829
   type: 'suite'
   ...
 # Subtest: rankMostBorrowed
     # Subtest: ranks by times borrowed
     ok 1 - ranks by times borrowed
       ---
-      duration_ms: 8.387753
+      duration_ms: 5.759132
       type: 'test'
       ...
     # Subtest: rejects a limit below 1
     ok 2 - rejects a limit below 1
       ---
-      duration_ms: 0.129765
+      duration_ms: 0.093028
       type: 'test'
       ...
     # Subtest: boundary: ties are sorted by title and the limit is respected
     ok 3 - boundary: ties are sorted by title and the limit is respected
       ---
-      duration_ms: 0.104363
+      duration_ms: 0.057642
       type: 'test'
       ...
     1..3
-ok 22 - rankMostBorrowed
+ok 24 - rankMostBorrowed
   ---
-  duration_ms: 8.697186
+  duration_ms: 5.974317
   type: 'suite'
   ...
 # Subtest: normalizeIsbn
     # Subtest: accepts a valid ISBN-13 with dashes
     ok 1 - accepts a valid ISBN-13 with dashes
       ---
-      duration_ms: 0.221635
+      duration_ms: 0.1966
       type: 'test'
       ...
     # Subtest: accepts a valid ISBN-10 ending in X
     ok 2 - accepts a valid ISBN-10 ending in X
       ---
-      duration_ms: 0.072461
+      duration_ms: 0.118007
       type: 'test'
       ...
     # Subtest: rejects a wrong check digit
     ok 3 - rejects a wrong check digit
       ---
-      duration_ms: 0.077179
+      duration_ms: 0.062189
       type: 'test'
       ...
     # Subtest: boundary: 12 digits is rejected
     ok 4 - boundary: 12 digits is rejected
       ---
-      duration_ms: 0.087969
+      duration_ms: 0.059999
       type: 'test'
       ...
     1..4
-ok 23 - normalizeIsbn
+ok 25 - normalizeIsbn
   ---
-  duration_ms: 0.538607
+  duration_ms: 0.49686
   type: 'suite'
   ...
-1..23
-# tests 96
-# suites 23
-# pass 96
+1..25
+# tests 109
+# suites 25
+# pass 109
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 4043.761093
+# duration_ms 4804.807564

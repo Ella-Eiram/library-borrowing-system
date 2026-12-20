@@ -89,7 +89,7 @@ footer { margin-top: 3rem; color: var(--muted); font-size: .85rem; }
   <h1>Library Borrowing and Overdue Notification System</h1>
   <p class="lead">The library used to log borrowed books in a notebook, so nobody could tell which books were overdue or how much each student owed.
     This system keeps the catalog and every physical copy in a database, records each borrow and return, computes due dates and fines automatically
-    (₱5 per late day, capped at ₱100 per book), lists overdue books, sends overdue notices, and reports the most-borrowed titles.
+    (₱100 for every late day), lists overdue books, sends overdue notices, and reports the most-borrowed titles.
     It is one Node.js/Express application with a REST API, a JavaScript frontend and a SQLite database, deployed on Render's free tier.</p>
 
   <div class="legend" aria-label="Status legend">
@@ -116,7 +116,7 @@ footer { margin-top: 3rem; color: var(--muted); font-size: .85rem; }
     <div class="boxes">
       <div class="box"><h4>Render web service <b class="pill live">Live</b></h4><p>Runs <code>npm start</code> (prestart = <code>npm install</code>). Free plan sleeps after 15 min idle and has no permanent disk, so the server reseeds an empty database on start.</p></div>
       <div class="box"><h4>GitHub repository <b class="pill live">Live</b></h4><p>Source, pull requests, README. Pushing to <code>main</code> triggers a new Render deploy.</p></div>
-      <div class="box"><h4>Environment variables <b class="pill live">Live</b></h4><p><code>SESSION_SECRET</code>, <code>GMAIL_USER</code>, <code>GMAIL_APP_PASSWORD</code>, policy values. Kept in Render settings and <code>.env</code>, never in Git.</p></div>
+      <div class="box"><h4>Environment variables <b class="pill live">Live</b></h4><p><code>SESSION_SECRET</code>, <code>EMAILJS_SERVICE_ID</code>, <code>EMAILJS_TEMPLATE_ID</code>, <code>EMAILJS_PUBLIC_KEY</code>, <code>EMAILJS_PRIVATE_KEY</code>, policy values. Kept in Render settings and <code>.env</code>, never in Git.</p></div>
     </div>
   </section>
   <div class="connector">HTML, CSS and JS files · then fetch("/api/…") with JSON and an httpOnly login cookie</div>
@@ -166,7 +166,7 @@ footer { margin-top: 3rem; color: var(--muted); font-size: .85rem; }
     <div class="boxes">
       <div class="box"><h4>Open Library Books API <b class="pill live">Live</b></h4><p>ISBN lookup fills title, author, publisher, year. No key. Cached 24 h in memory.</p></div>
       <div class="box"><h4>Open Library Covers <b class="pill live">Live</b></h4><p>Cover images by ISBN; a letter placeholder appears if a cover is missing.</p></div>
-      <div class="box"><h4>Gmail (nodemailer) <b class="pill live">Live</b></h4><p>Sends borrow and return receipts, due-soon reminders and overdue notices from the library's Gmail to students' real email. Switched on by <code>GMAIL_USER</code> and <code>GMAIL_APP_PASSWORD</code>. Works when run on a laptop; Render's free plan blocks the SMTP ports.</p></div>
+      <div class="box"><h4>EmailJS email API <b class="pill live">Live</b></h4><p>Sends borrow and return receipts, due-soon reminders and overdue notices through the library's Gmail (connected in EmailJS) to students' real email, which they read on their laptop or phone. <code>POST api.emailjs.com/api/v1.0/email/send</code> over HTTPS, so it works on Render. Gmail API and Gmail App Password are optional fallbacks.</p></div>
       <div class="box"><h4>Notice delivery to file <b class="pill simulated">Simulated</b></h4><p>Without an email key, each notice is saved to <code>notices/*.txt</code> and marked "simulated".</p></div>
       <div class="box"><h4>Payments <b class="pill planned">Not needed</b></h4><p>Fines are paid in cash at the desk; the librarian records the payment. No payment provider is used.</p></div>
     </div>
@@ -175,7 +175,7 @@ footer { margin-top: 3rem; color: var(--muted); font-size: .85rem; }
   <h2>Build and deployment pipeline</h2>
   <div class="pipeline">
     <div class="box"><h4>Local development <b class="pill live">Live</b></h4><p><code>npm run dev</code> on localhost:3000 with <code>--watch</code> and <code>.env</code>.</p></div>
-    <div class="box"><h4>Tests <b class="pill live">Live</b></h4><p><code>npm test</code>: Node.js test runner, 96 tests.</p></div>
+    <div class="box"><h4>Tests <b class="pill live">Live</b></h4><p><code>npm test</code>: Node.js test runner, 109 tests.</p></div>
     <div class="box"><h4>Feature branch + PR <b class="pill live">Live</b></h4><p>Each member pushes a branch; another member reviews and merges.</p></div>
     <div class="box"><h4>GitHub main <b class="pill live">Live</b></h4><p>The merged code on <code>main</code>.</p></div>
     <div class="box"><h4>Render deploy <b class="pill live">Live</b></h4><p>Auto-deploy on push; runs <code>npm start</code>; seeds if empty.</p></div>
@@ -203,7 +203,7 @@ footer { margin-top: 3rem; color: var(--muted); font-size: .85rem; }
         <li>The librarian presses <b>Return</b> on the overdue list; the dialog shows the fine so far.</li>
         <li><code>PATCH /api/loans/:id/return</code> → <code>requireRole('librarian')</code>.</li>
         <li><code>loanService.returnLoan</code> checks the loan exists (404) and is still open (409).</li>
-        <li><code>computeOverdueDays</code> counts late days (a partial day counts as one); <code>computeFine</code> multiplies by ₱5 and caps at ₱100.</li>
+        <li><code>computeOverdueDays</code> counts late days (a partial day counts as one); <code>computeFine</code> multiplies by ₱100 (an optional <code>FINE_CAP</code> can limit it).</li>
         <li>In one transaction the loan gets <code>returned_at</code> and <code>fine_amount</code>, and the copy becomes <code>available</code>.</li>
         <li>When the student pays at the desk, the librarian presses <b>Mark paid</b> → <code>PATCH /api/loans/:id/pay</code> sets <code>fine_paid</code>.</li>
       </ol>
@@ -215,7 +215,7 @@ footer { margin-top: 3rem; color: var(--muted); font-size: .85rem; }
         <li><code>noticeService.sendOverdueNotices</code> lists open loans and keeps those past due.</li>
         <li>Loans already notified in the last 24 hours are skipped.</li>
         <li><code>buildOverdueNotice</code> writes the subject and message with days late and fine so far.</li>
-        <li>With <code>GMAIL_USER</code> and <code>GMAIL_APP_PASSWORD</code> the notice is emailed from the library's Gmail to the student's real address; sample accounts and setups without a key save it to <code>notices/</code> as "simulated". A failed send is stored as "failed" and does not stop the others.</li>
+        <li>With the EmailJS settings the notice is emailed through the library's Gmail to the student's real address; sample accounts and setups without a key save it to <code>notices/</code> as "simulated". A failed send is stored as "failed" and does not stop the others.</li>
         <li>Each notice is saved in the <code>notices</code> table; students see theirs under <b>My notices</b>.</li>
       </ol>
     </section>

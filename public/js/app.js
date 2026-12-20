@@ -229,8 +229,8 @@ async function noticesView() {
   if (isLib) {
     api('GET', '/notices/status').then(({ provider }) => {
       const text = provider === 'file'
-        ? ' Email is off: messages are saved as files and marked "simulated". Add GMAIL_USER and GMAIL_APP_PASSWORD to send real email.'
-        : ` Email is on (${provider === 'gmail' ? 'Gmail' : 'Resend'}): messages go to each student's real email address.`;
+        ? ' Email is off: messages are saved as files and marked "simulated". Add the Gmail settings in .env (or on Render) to send real email.'
+        : ` Email is on (${provider === 'emailjs' ? 'EmailJS' : provider === 'gmail-api' ? 'Gmail API' : provider === 'gmail' ? 'Gmail' : 'Resend'}): messages go to each student's real email address.`;
       view.querySelector('#notice-intro').textContent += text;
     }).catch(() => {});
   }
