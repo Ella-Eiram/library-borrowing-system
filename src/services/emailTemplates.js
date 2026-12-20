@@ -27,7 +27,7 @@ function layout({ heading, tone = 'ok', lines, rows }) {
       <a href="${esc(config.appUrl)}/app#/loans" style="display:inline-block;background:#2443a6;color:#fff;text-decoration:none;padding:10px 16px;border-radius:6px;font-weight:700">Open My loans</a>
     </div>
   </div>
-  <p style="font-size:12px;color:#4a5672;margin:12px 4px">University Library · Loans last ${config.policy.loanDays} days · Late fine ${formatPeso(config.policy.finePerDay)} per day, at most ${formatPeso(config.policy.fineCap)} per book</p>
+  <p style="font-size:12px;color:#4a5672;margin:12px 4px">University Library · Loans last ${config.policy.loanDays} days · Late fine ${formatPeso(config.policy.finePerDay)} per day${config.policy.fineCap > 0 ? `, at most ${formatPeso(config.policy.fineCap)} per book` : ''}</p>
 </div></body></html>`;
 }
 

@@ -130,7 +130,7 @@ describe('borrow, return and pay (main workflow)', () => {
     const returned = await api('PATCH', `/loans/${overdue.id}/return`, { as: 'librarian' });
     assert.equal(returned.status, 200);
     assert.equal(returned.body.status, 'returned');
-    assert.equal(returned.body.fine, Math.min(overdue.overdueDays * 5, 100));
+    assert.equal(returned.body.fine, overdue.overdueDays * 100);
     assert.equal((await api('PATCH', `/loans/${overdue.id}/return`, { as: 'librarian' })).status, 409);
     const paid = await api('PATCH', `/loans/${overdue.id}/pay`, { as: 'librarian' });
     assert.equal(paid.status, 200);

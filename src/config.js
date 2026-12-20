@@ -43,14 +43,23 @@ export const config = Object.freeze({
   // App Password from myaccount.google.com/apppasswords, NOT the normal Gmail password.
   gmailUser: process.env.GMAIL_USER || '',
   gmailAppPassword: (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, ''),
+  // EmailJS (easiest; sends from your connected Gmail, works on Render). See README "Email setup".
+  emailjsServiceId: process.env.EMAILJS_SERVICE_ID || '',
+  emailjsTemplateId: process.env.EMAILJS_TEMPLATE_ID || '',
+  emailjsPublicKey: process.env.EMAILJS_PUBLIC_KEY || '',
+  emailjsPrivateKey: process.env.EMAILJS_PRIVATE_KEY || '',
+  // Gmail API (works on Render too). Get the refresh token once with: npm run gmail:token
+  gmailClientId: process.env.GMAIL_CLIENT_ID || '',
+  gmailClientSecret: process.env.GMAIL_CLIENT_SECRET || '',
+  gmailRefreshToken: process.env.GMAIL_REFRESH_TOKEN || '',
   mailFromName: process.env.MAIL_FROM_NAME || 'University Library',
   resendApiKey: process.env.RESEND_API_KEY || '',
   mailFrom: process.env.MAIL_FROM || 'Library <onboarding@resend.dev>',
   // Library policy (used by src/services/rules.js)
   policy: Object.freeze({
     loanDays: toNumber(process.env.LOAN_DAYS, 7),
-    finePerDay: toNumber(process.env.FINE_PER_DAY, 5),
-    fineCap: toNumber(process.env.FINE_CAP, 100),
+    finePerDay: toNumber(process.env.FINE_PER_DAY, 100),
+    fineCap: toNumber(process.env.FINE_CAP, 0),
     maxActiveLoans: toNumber(process.env.MAX_ACTIVE_LOANS, 3),
     blockFineThreshold: toNumber(process.env.BLOCK_FINE_THRESHOLD, 100),
   }),

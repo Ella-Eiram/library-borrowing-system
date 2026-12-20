@@ -6,8 +6,8 @@ export const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const DEFAULT_POLICY = Object.freeze({
   loanDays: 7, // a book may be kept for 7 days
-  finePerDay: 5, // PHP 5 for every day (or part of a day) late
-  fineCap: 100, // a single loan never costs more than PHP 100
+  finePerDay: 100, // PHP 100 for every day (or part of a day) late: 1 day = 100, 2 days = 200, ...
+  fineCap: 0, // 0 = no maximum; set a number (for example 1000) to cap the fine for one loan
   maxActiveLoans: 3, // a student may hold up to 3 books at once
   blockFineThreshold: 100, // unpaid fines of PHP 100 or more block new borrowing
 });
@@ -35,13 +35,14 @@ export function computeOverdueDays(dueAt, asOf = new Date()) {
   return diff <= 0 ? 0 : Math.ceil(diff / DAY_MS);
 }
 
-/** Fine for a number of late days, capped per loan. */
+/** Fine for a number of late days: PHP 100 a day, with an optional cap per loan. */
 export function computeFine(overdueDays, policy = DEFAULT_POLICY) {
   if (!Number.isInteger(overdueDays) || overdueDays < 0) {
     throw new RangeError('Overdue days must be a whole number of 0 or more');
   }
   const { finePerDay, fineCap } = { ...DEFAULT_POLICY, ...policy };
-  return Math.min(overdueDays * finePerDay, fineCap);
+  const fine = overdueDays * finePerDay;
+  return fineCap > 0 ? Math.min(fine, fineCap) : fine;
 }
 
 /** 'returned', 'overdue' or 'active' for one loan row. */

@@ -38,8 +38,11 @@ describe('computeOverdueDays', () => {
 });
 
 describe('computeFine', () => {
-  test('charges PHP 5 per late day', () => {
-    assert.equal(R.computeFine(4), 20);
+  test('starts at PHP 100 on the first late day', () => {
+    assert.equal(R.computeFine(1), 100);
+  });
+  test('charges PHP 100 for every late day', () => {
+    assert.equal(R.computeFine(4), 400);
   });
   test('rejects negative days', () => {
     assert.throws(() => R.computeFine(-1), /Overdue days/);
@@ -47,10 +50,13 @@ describe('computeFine', () => {
   test('rejects fractional days', () => {
     assert.throws(() => R.computeFine(1.5), /Overdue days/);
   });
-  test('boundary: never more than the PHP 100 cap', () => {
-    assert.equal(R.computeFine(19), 95);
-    assert.equal(R.computeFine(20), 100);
-    assert.equal(R.computeFine(21), 100);
+  test('boundary: no maximum by default (30 days = PHP 3,000)', () => {
+    assert.equal(R.computeFine(30), 3000);
+  });
+  test('boundary: an optional cap stops the fine at that amount', () => {
+    assert.equal(R.computeFine(9, { fineCap: 1000 }), 900);
+    assert.equal(R.computeFine(10, { fineCap: 1000 }), 1000);
+    assert.equal(R.computeFine(11, { fineCap: 1000 }), 1000);
   });
   test('boundary: 0 days late is PHP 0', () => {
     assert.equal(R.computeFine(0), 0);

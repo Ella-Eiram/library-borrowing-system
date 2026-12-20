@@ -14,7 +14,8 @@
     "seed": "node src/db/seed.js",
     "test": "node --test",
     "test:slop": "node --env-file=ai-slop/slop.env --test test/rules.test.js",
-    "docs": "node scripts/build-docs.js"
+    "docs": "node scripts/build-docs.js",
+    "gmail:token": "node scripts/gmail-token.js"
   },
   "license": "MIT",
   "dependencies": {
