@@ -16,6 +16,14 @@ services:
         generateValue: true
       - key: GMAIL_USER
         sync: false
+      - key: LIBRARIAN_EMAIL
+        sync: false
+      - key: LIBRARIAN_PASSWORD
+        sync: false
+      - key: STUDENT_EMAIL
+        sync: false
+      - key: STUDENT_PASSWORD
+        sync: false
       - key: EMAILJS_SERVICE_ID
         sync: false
       - key: EMAILJS_TEMPLATE_ID

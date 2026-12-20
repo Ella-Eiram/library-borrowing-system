@@ -43,6 +43,14 @@ export const config = Object.freeze({
   // App Password from myaccount.google.com/apppasswords, NOT the normal Gmail password.
   gmailUser: process.env.GMAIL_USER || '',
   gmailAppPassword: (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, ''),
+  // Optional: real email and name for the main librarian account (sample data, password Librarian123)
+  librarianEmail: (process.env.LIBRARIAN_EMAIL || '').trim(),
+  librarianName: (process.env.LIBRARIAN_NAME || '').trim(),
+  librarianPassword: process.env.LIBRARIAN_PASSWORD || '', // blank = Librarian123
+  // Optional: real email and name for the main demo student (sample data, password Student123)
+  studentEmail: (process.env.STUDENT_EMAIL || '').trim(),
+  studentName: (process.env.STUDENT_NAME || '').trim(),
+  studentPassword: process.env.STUDENT_PASSWORD || '', // blank = Student123
   // EmailJS (easiest; sends from your connected Gmail, works on Render). See README "Email setup".
   emailjsServiceId: process.env.EMAILJS_SERVICE_ID || '',
   emailjsTemplateId: process.env.EMAILJS_TEMPLATE_ID || '',

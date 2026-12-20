@@ -202,6 +202,8 @@ npm test                    # run all tests
 | `NODE_ENV` | no | development | `production` on Render (secure cookies) |
 | `SESSION_SECRET` | **yes in production** | dev-only value | Signs login tokens |
 | `DB_FILE` | no | `data/library.db` | SQLite file |
+| `LIBRARIAN_EMAIL` / `LIBRARIAN_NAME` / `LIBRARIAN_PASSWORD` | no | sample | Real Gmail login for the main librarian (LIB-001); password defaults to `Librarian123` |
+| `STUDENT_EMAIL` / `STUDENT_NAME` / `STUDENT_PASSWORD` | no | sample | Real Gmail login for the main demo student (2023-00001); password defaults to `Student123` |
 | `EMAILJS_SERVICE_ID` | for email | empty | EmailJS → Email Services (the connected Gmail) |
 | `EMAILJS_TEMPLATE_ID` | for email | empty | EmailJS → Email Templates |
 | `EMAILJS_PUBLIC_KEY` | for email | empty | EmailJS → Account → API keys |
@@ -251,16 +253,16 @@ Seed: `npm run seed` (clears and reloads). The server also seeds automatically w
 
 | Role | Email | Password | Note |
 |---|---|---|---|
-| Student | `juan.delacruz@students.example.edu` | `Student123` | 2 books out, can borrow 1 more |
+| Student | `maria.santos@students.example.edu` | `Student123` | 2 books out, can borrow 1 more |
 | Student | `miguel.navarro@students.example.edu` | `Student123` | has an overdue book, borrowing is paused |
-| Librarian | `emman.manalo@library.example.edu` | `Librarian123` | |
+| Librarian | `trisha.salazar@library.example.edu` | `Librarian123` | |
 
 Every sample student uses `Student123` and every sample librarian uses `Librarian123`. Emails are `firstname.lastname@students.example.edu` / `@library.example.edu`.
 
 ## 12. Testing
 
 ```bash
-npm test                       # 109 tests, Node.js built-in runner
+npm test                       # 110 tests, Node.js built-in runner
 npm test > docs/test-results.txt
 npm run test:slop              # the same rule tests against ai-slop/rules.js
 ```
@@ -311,7 +313,7 @@ Free-tier limits: the service sleeps after 15 minutes without traffic and takes 
 | Accessibility | Low contrast, no labels, no focus styles | Labels, visible focus, skip link, live regions, light/dark contrast |
 | Responsiveness | 900 px table overflows on phones | Phone-first; tables become cards |
 | Performance | Static fake data | Indexed queries, 24 h API cache, lazy covers, debounced search |
-| Tests | None; rules fail **21 of 34** | **109 of 109** pass |
+| Tests | None; rules fail **21 of 34** | **110 of 110** pass |
 | Documentation | None | This README, architecture and compare pages |
 
 ## 15. AI usage disclosure

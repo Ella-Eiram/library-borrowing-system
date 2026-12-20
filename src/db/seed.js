@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { openDatabase, withTransaction } from './database.js';
 import { hashPassword } from '../services/auth.js';
 import { coverUrlFor } from '../services/openLibrary.js';
+import { config } from '../config.js';
 import { computeDueDate, computeFine, computeOverdueDays, DAY_MS, normalizeIsbn } from '../services/rules.js';
 import { buildOverdueNotice } from '../services/noticeService.js';
 
@@ -64,6 +65,12 @@ function makeRandom(seed = 12) {
 
 const slug = (name) => name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]+/g, '');
 
+// LIBRARIAN_EMAIL / STUDENT_EMAIL (and _NAME) in .env or on Render give the first librarian and the
+// first student a real Gmail login that survives every reseed (Render's free plan starts with an
+// empty database after a restart). Everyone else keeps a made-up address that is never emailed.
+export const mainLibrarianEmail = () => config.librarianEmail || 'emman.manalo@library.example.edu';
+export const mainStudentEmail = () => config.studentEmail || 'juan.delacruz@students.example.edu';
+
 async function buildUsers() {
   const users = [];
   for (let i = 0; i < 40; i++) {
@@ -78,6 +85,16 @@ async function buildUsers() {
       idNumber: role === 'student' ? `2023-${String(i + 1).padStart(5, '0')}` : `LIB-${String(i - 19).padStart(3, '0')}`,
       passwordHash: await hashPassword(SAMPLE_PASSWORDS[role]),
     });
+  }
+  if (config.studentEmail) {
+    users[0].email = config.studentEmail.toLowerCase();
+    if (config.studentName) users[0].name = config.studentName;
+    if (config.studentPassword) users[0].passwordHash = await hashPassword(config.studentPassword);
+  }
+  if (config.librarianEmail) {
+    users[20].email = config.librarianEmail.toLowerCase();
+    if (config.librarianName) users[20].name = config.librarianName;
+    if (config.librarianPassword) users[20].passwordHash = await hashPassword(config.librarianPassword);
   }
   return users;
 }
@@ -219,7 +236,7 @@ if (isMain) {
   const db = await openDatabase();
   const counts = await seedDatabase(db);
   console.log('Sample data loaded:', counts);
-  console.log(`Test logins -> student: ${'juan.delacruz@students.example.edu'} / ${SAMPLE_PASSWORDS.student}`);
-  console.log(`               librarian: ${'emman.manalo@library.example.edu'} / ${SAMPLE_PASSWORDS.librarian}`);
+  console.log(`Test logins -> student: ${mainStudentEmail()} / ${SAMPLE_PASSWORDS.student}`);
+  console.log(`               librarian: ${mainLibrarianEmail()} / ${SAMPLE_PASSWORDS.librarian}`);
   await db.close();
 }
