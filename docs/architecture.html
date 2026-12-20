@@ -156,7 +156,7 @@ footer { margin-top: 3rem; color: var(--muted); font-size: .85rem; }
       <div class="box"><h4>copies <b class="pill live">Live</b></h4><p>72 physical copies (accession number, shelf, status).</p></div>
       <div class="box"><h4>loans <b class="pill live">Live</b></h4><p>52 borrow/return records with due date, fine and payment.</p></div>
       <div class="box"><h4>notices <b class="pill live">Live</b></h4><p>39 overdue notices with delivery channel and status.</p></div>
-      <div class="box"><h4>Files <b class="pill live">Live</b></h4><p><code>logs/</code> (access and event logs), <code>notices/</code> (saved emails), <code>reports/</code> (Excel-friendly CSV exports: loans, fines with totals, most borrowed).</p></div>
+      <div class="box"><h4>Files <b class="pill live">Live</b></h4><p><code>logs/</code> (access and event logs), <code>notices/</code> (saved emails), <code>reports/</code> (CSV and formatted Excel exports: loans, fines with totals, most borrowed).</p></div>
     </div>
   </section>
   <div class="connector">HTTPS · fetch with 5 s timeout · errors become friendly messages</div>
@@ -175,7 +175,7 @@ footer { margin-top: 3rem; color: var(--muted); font-size: .85rem; }
   <h2>Build and deployment pipeline</h2>
   <div class="pipeline">
     <div class="box"><h4>Local development <b class="pill live">Live</b></h4><p><code>npm run dev</code> on localhost:3000 with <code>--watch</code> and <code>.env</code>.</p></div>
-    <div class="box"><h4>Tests <b class="pill live">Live</b></h4><p><code>npm test</code>: Node.js test runner, 110 tests.</p></div>
+    <div class="box"><h4>Tests <b class="pill live">Live</b></h4><p><code>npm test</code>: Node.js test runner, 117 tests.</p></div>
     <div class="box"><h4>Feature branch + PR <b class="pill live">Live</b></h4><p>Each member pushes a branch; another member reviews and merges.</p></div>
     <div class="box"><h4>GitHub main <b class="pill live">Live</b></h4><p>The merged code on <code>main</code>.</p></div>
     <div class="box"><h4>Render deploy <b class="pill live">Live</b></h4><p>Auto-deploy on push; runs <code>npm start</code>; seeds if empty.</p></div>

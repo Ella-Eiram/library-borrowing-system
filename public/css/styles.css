@@ -92,7 +92,7 @@ button.secondary:hover, .btn.secondary:hover { background: var(--stamp-soft); fi
 button.ghost { background: transparent; border-color: transparent; color: var(--ink); }
 button.danger { background: transparent; border-color: var(--late); color: var(--late); }
 button.danger:hover { background: var(--late-soft); filter: none; }
-button.small { min-height: 36px; padding: .2rem .7rem; font-size: .88rem; }
+button.small, .btn.small { min-height: 36px; padding: .2rem .7rem; font-size: .88rem; }
 button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 button[aria-busy="true"]::after {
   content: ""; width: .9em; height: .9em; border-radius: 50%;
@@ -351,3 +351,9 @@ td .stamp + .sub { margin-top: .2rem; }
 .ios-hint { display: none; }
 @supports (-webkit-touch-callout: none) { .ios-hint { display: block; } } /* iPhone / iPad only */
 @media (display-mode: standalone) { .ios-hint, .install-row { display: none; } }
+
+/* Reports: one row per download, Excel and CSV side by side */
+.downloads { width: auto; border-collapse: collapse; }
+.downloads th { text-align: left; font-weight: 600; padding: .5rem 1.5rem .5rem 0; }
+.downloads td { padding: .4rem 0; }
+.downloads td .btn { margin-right: .4rem; }

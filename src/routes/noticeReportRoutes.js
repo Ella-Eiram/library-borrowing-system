@@ -16,3 +16,6 @@ reportRouter.get('/most-borrowed', C.mostBorrowedReport);
 reportRouter.get('/most-borrowed.csv', C.mostBorrowedCsv);
 reportRouter.get('/loans.csv', C.loansCsv);
 reportRouter.get('/fines.csv', C.finesCsv);
+reportRouter.get('/most-borrowed.xlsx', C.mostBorrowedXlsx);
+reportRouter.get('/loans.xlsx', C.loansXlsx);
+reportRouter.get('/fines.xlsx', C.finesXlsx);

@@ -3,7 +3,10 @@ import path from 'node:path';
 import * as Loans from '../models/loanModel.js';
 import { sendDueSoonReminders, sendOverdueNotices } from '../services/noticeService.js';
 import { emailProvider } from '../services/mailer.js';
-import { dashboardSummary, exportFinesCsv, exportLoansCsv, exportMostBorrowedCsv, mostBorrowed } from '../services/reportService.js';
+import {
+  buildFines, buildLoans, buildMostBorrowed, dashboardSummary, exportFinesCsv, exportLoansCsv, exportMostBorrowedCsv,
+  mostBorrowed, reportToXlsx,
+} from '../services/reportService.js';
 import { badRequest, forbidden, notFound } from '../utils/httpError.js';
 import { validateId } from '../utils/validators.js';
 
@@ -67,13 +70,32 @@ export async function mostBorrowedCsv(req, res) {
 }
 
 const LOAN_STATUSES = ['active', 'overdue', 'returned', 'unpaid'];
+function readLoanFilters({ status, q }) {
+  if (status && !LOAN_STATUSES.includes(status)) throw badRequest(`status must be one of: ${LOAN_STATUSES.join(', ')}`);
+  return { status: status || undefined, q: q?.trim() };
+}
 
 // GET /api/reports/loans.csv?status=&q=  (same filters as the Loans page)
 export async function loansCsv(req, res) {
-  const { status, q } = req.query;
-  if (status && !LOAN_STATUSES.includes(status)) throw badRequest(`status must be one of: ${LOAN_STATUSES.join(', ')}`);
-  const { file, filename } = await exportLoansCsv(req.app.locals.db, { status: status || undefined, q: q?.trim() });
+  const { file, filename } = await exportLoansCsv(req.app.locals.db, readLoanFilters(req.query));
   res.download(file, filename);
+}
+
+const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+async function sendXlsx(res, report) {
+  const { buffer, filename } = await reportToXlsx(report);
+  res.attachment(filename).type(XLSX_TYPE).send(buffer);
+}
+
+// GET /api/reports/*.xlsx: the same reports as formatted Excel files (wide columns, bold header, peso format)
+export async function mostBorrowedXlsx(req, res) {
+  await sendXlsx(res, await buildMostBorrowed(req.app.locals.db, readRange(req.query)));
+}
+export async function loansXlsx(req, res) {
+  await sendXlsx(res, await buildLoans(req.app.locals.db, readLoanFilters(req.query)));
+}
+export async function finesXlsx(req, res) {
+  await sendXlsx(res, await buildFines(req.app.locals.db));
 }
 
 // GET /api/reports/fines.csv  (every loan with a fine, plus totals)

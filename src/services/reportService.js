@@ -32,20 +32,21 @@ export async function dashboardSummary(db, asOf = new Date()) {
   };
 }
 
-// ---- CSV exports (formatting rules live in src/utils/csv.js) ----
+// ---- CSV and Excel exports (formatting rules live in src/utils/csv.js and src/utils/xlsx.js) ----
+import { toXlsx, xlsxFileName } from '../utils/xlsx.js';
 export { csvCell, toCsv } from '../utils/csv.js';
 
 const STATUS_LABEL = { active: 'On loan', overdue: 'Overdue', returned: 'Returned' };
 
 export const MOST_BORROWED_COLUMNS = [
-  { key: 'rank', label: 'Rank' },
+  { key: 'rank', label: 'Rank', type: 'number' },
   { key: 'title', label: 'Title' },
   { key: 'author', label: 'Author' },
-  { key: 'timesBorrowed', label: 'Times borrowed' },
+  { key: 'timesBorrowed', label: 'Times borrowed', type: 'number' },
 ];
 
 export const LOAN_COLUMNS = [
-  { key: 'id', label: 'Loan ID' },
+  { key: 'id', label: 'Loan ID', type: 'number' },
   { key: 'title', label: 'Book' },
   { key: 'accession_no', label: 'Copy no.' },
   { key: 'borrower_name', label: 'Borrower' },
@@ -55,8 +56,8 @@ export const LOAN_COLUMNS = [
   { key: 'due_at', label: 'Due (PH time)', format: fmtDateTime },
   { key: 'returned_at', label: 'Returned (PH time)', format: fmtDateTime },
   { key: 'status', label: 'Status', format: (s) => STATUS_LABEL[s] ?? s },
-  { key: 'overdueDays', label: 'Days late' },
-  { key: 'fine', label: 'Fine (PHP)', format: fmtMoney },
+  { key: 'overdueDays', label: 'Days late', type: 'number' },
+  { key: 'fine', label: 'Fine (PHP)', type: 'money', format: fmtMoney },
   { key: 'finePaid', label: 'Fine paid', format: (paid, row) => (row.id && row.fine > 0 ? fmtYesNo(paid) : '') },
 ];
 
@@ -68,33 +69,53 @@ async function saveCsv(filename, csv) {
   return { file, filename };
 }
 
+// Each report is built once ({ name, sheet, rows, columns }) and can then be saved as CSV or Excel.
+
 /** Most-borrowed titles, optional date range. */
-export async function exportMostBorrowedCsv(db, options = {}) {
+export async function buildMostBorrowed(db, options = {}) {
   const rows = await mostBorrowed(db, { ...options, limit: options.limit ?? 50 });
-  const saved = await saveCsv(csvFileName('most-borrowed'), toCsvText(rows, MOST_BORROWED_COLUMNS));
-  return saved.file;
+  return { name: csvFileName('most-borrowed'), sheet: 'Most borrowed', rows, columns: MOST_BORROWED_COLUMNS };
 }
 
 /** Loans list with the same filters as the Loans page (status: active, overdue, returned, unpaid). */
-export async function exportLoansCsv(db, { status, q } = {}) {
-  const loans = await getLoans(db, { status, q });
-  return saveCsv(csvFileName('loans', status || 'all'), toCsvText(loans, LOAN_COLUMNS));
+export async function buildLoans(db, { status, q } = {}) {
+  const rows = await getLoans(db, { status, q });
+  return { name: csvFileName('loans', status || 'all'), sheet: status ? `Loans (${status})` : 'Loans', rows, columns: LOAN_COLUMNS };
 }
 
 /** Every loan that has a fine, with paid / unpaid totals at the bottom. */
-export async function exportFinesCsv(db) {
+export async function buildFines(db) {
   const loans = (await getLoans(db)).filter((l) => l.fine > 0);
   const totals = summarizeFines(loans);
   const rows = [
     ...loans,
     {},
-    { title: 'Total fines', fine: totals.total },
-    { title: 'Paid', fine: totals.paid },
-    { title: 'Unpaid', fine: totals.unpaid },
+    { title: 'Total fines', fine: totals.total, total: true },
+    { title: 'Paid', fine: totals.paid, total: true },
+    { title: 'Unpaid', fine: totals.unpaid, total: true },
   ];
   const columns = LOAN_COLUMNS.map((c) =>
     c.key === 'fine' ? { ...c, format: (v) => (v === undefined ? '' : fmtMoney(v)) } : c);
-  return saveCsv(csvFileName('fines'), toCsvText(rows, columns));
+  return { name: csvFileName('fines'), sheet: 'Fines', rows, columns };
+}
+
+export async function exportMostBorrowedCsv(db, options = {}) {
+  const r = await buildMostBorrowed(db, options);
+  return (await saveCsv(r.name, toCsvText(r.rows, r.columns))).file;
+}
+export async function exportLoansCsv(db, filters = {}) {
+  const r = await buildLoans(db, filters);
+  return saveCsv(r.name, toCsvText(r.rows, r.columns));
+}
+export async function exportFinesCsv(db) {
+  const r = await buildFines(db);
+  return saveCsv(r.name, toCsvText(r.rows, r.columns));
+}
+
+/** The same report as a formatted Excel file: returns { buffer, filename }. */
+export async function reportToXlsx(report) {
+  const buffer = await toXlsx({ sheetName: report.sheet, rows: report.rows, columns: report.columns });
+  return { buffer, filename: xlsxFileName(report.name) };
 }
 
 const toCsvText = (rows, columns) => toCsv(rows, columns);

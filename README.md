@@ -44,7 +44,7 @@ ELEC3 Node.js Case Study **CS-12** · ELEC3-A Group 4 · Pangasinan State Univer
 | Record fine payment | | ✓ |
 | Overdue list on the dashboard, totals (on loan, overdue, unpaid fines) | | ✓ |
 | **Email to the student's real address** (from the library's Gmail): borrow receipt, return receipt with fine, due-tomorrow reminder, overdue notice; once a day per loan | ✓ (receives) | ✓ (sends) |
-| **CSV downloads** that open cleanly in Excel: loans (any filter), overdue, fines with totals, most borrowed | | ✓ |
+| **Excel and CSV downloads**: loans (any filter), overdue, fines with totals, most borrowed. Excel files come formatted (wide columns, bold header, ₱ amounts, filters); CSV is plain data | | ✓ |
 | **Install as an app (PWA)** on phone or computer; opens offline | ✓ | ✓ |
 | Notices inbox | ✓ (own) | ✓ (all) |
 | Add / edit / delete books, **fill details from Open Library by ISBN** | | ✓ |
@@ -81,7 +81,7 @@ Screenshots (replace with your own from the live site):
 | Framework | Express 5 |
 | Database | SQLite through `sqlite3` + `sqlite` (async/await wrapper) |
 | Frontend | Plain HTML, CSS (light/dark mode) and ES-module JavaScript using `fetch` |
-| npm packages | `express`, `sqlite3`, `sqlite`, `helmet`, `cors`, `nodemailer` (builds the email; App Password option) (no devDependencies needed) |
+| npm packages | `express`, `sqlite3`, `sqlite`, `helmet`, `cors`, `nodemailer` (builds the email; App Password option), `exceljs` (formatted Excel downloads) (no devDependencies needed) |
 | Built-in modules | `fs`, `fs/promises`, `path`, `url`, `crypto`, `events`, `node:test`, `node:assert` |
 | Testing | Node.js built-in test runner (`node --test`) |
 | Hosting | Render free web service |
@@ -165,6 +165,7 @@ Base path `/api`. Bodies and responses are JSON. Errors always look like `{ "err
 | GET | `/reports/most-borrowed.csv?from=&to=` | Same report as a CSV download (saved in `reports/`) | – | `200 text/csv` | librarian |
 | GET | `/reports/loans.csv?status=&q=` | Loans as an Excel-friendly CSV (same filters as the Loans page) | – | `200 text/csv` · `400` | librarian |
 | GET | `/reports/fines.csv` | Every loan with a fine, plus total / paid / unpaid rows | – | `200 text/csv` | librarian |
+| GET | `/reports/loans.xlsx?status=&q=` · `/reports/fines.xlsx` · `/reports/most-borrowed.xlsx?from=&to=` | The same reports as formatted Excel files: wide columns, bold blue header, frozen header, filter buttons, ₱ number format, bold totals | – | `200 xlsx` · `400` | librarian |
 | GET | `/notices/status` | Which email service is on (`emailjs`, `gmail-api`, `gmail`, `resend` or `file`) | – | `200 {provider}` | librarian |
 
 ## 8. External APIs
@@ -262,7 +263,7 @@ Every sample student uses `Student123` and every sample librarian uses `Libraria
 ## 12. Testing
 
 ```bash
-npm test                       # 110 tests, Node.js built-in runner
+npm test                       # 117 tests, Node.js built-in runner
 npm test > docs/test-results.txt
 npm run test:slop              # the same rule tests against ai-slop/rules.js
 ```
@@ -274,6 +275,7 @@ npm run test:slop              # the same rule tests against ai-slop/rules.js
 | `test/openLibrary.test.js` | External API with `mock.method(globalThis, 'fetch')`: success, cache, 404, 500, timeout, invalid ISBN |
 | `test/notices-reports.test.js` | Overdue notices and due-soon reminders with a mocked sender, once-a-day guard, failed sender, report ranking, loans/fines CSV, CSV formatter (BOM, CRLF, quoting, formula protection, PH dates) |
 | `test/email.test.js` | Email templates (borrow, return, reminder, overdue), HTML escaping, made-up addresses never emailed |
+| `test/xlsx.test.js` | Excel downloads: column widths, bold frozen header, peso format, totals that add up, endpoints, filter validation, login required |
 | `test/emailjs.test.js` | EmailJS with `fetch` mocked: URL, keys, template variables; made-up addresses skipped; API error and timeout reported as failed |
 | `test/gmail-api.test.js` | Gmail API with `fetch` mocked: token exchange, send URL, Bearer token, MIME From/To/UTF-8 subject, token reuse, revoked token and API errors reported as failed |
 | `test/gmail.test.js` | Gmail sending with a fake connection: sender, recipient, App Password spaces removed, wrong password and timeout reported as failed |
@@ -313,7 +315,7 @@ Free-tier limits: the service sleeps after 15 minutes without traffic and takes 
 | Accessibility | Low contrast, no labels, no focus styles | Labels, visible focus, skip link, live regions, light/dark contrast |
 | Responsiveness | 900 px table overflows on phones | Phone-first; tables become cards |
 | Performance | Static fake data | Indexed queries, 24 h API cache, lazy covers, debounced search |
-| Tests | None; rules fail **21 of 34** | **110 of 110** pass |
+| Tests | None; rules fail **21 of 34** | **117 of 117** pass |
 | Documentation | None | This README, architecture and compare pages |
 
 ## 15. AI usage disclosure

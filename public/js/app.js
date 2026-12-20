@@ -393,7 +393,8 @@ async function loansView() {
       <div><label for="ls">Status</label><select id="ls" name="status">
         <option value="">All</option><option value="active">On loan</option><option value="overdue">Overdue</option>
         <option value="returned">Returned</option><option value="unpaid">Unpaid fines</option></select></div>
-      <a class="btn secondary" id="loans-csv" href="/api/reports/loans.csv" download>Download CSV</a>
+      <a class="btn" id="loans-xlsx" href="/api/reports/loans.xlsx" download>Download Excel</a>
+      <a class="btn secondary" id="loans-csv" href="/api/reports/loans.csv" download>CSV</a>
     </form>
     <div id="list" class="mt"></div>`;
   const list = view.querySelector('#list');
@@ -408,7 +409,8 @@ async function loansView() {
   const load = () => withStates(list, async () => {
     const f = new FormData(filter);
     const qs = new URLSearchParams({ q: f.get('q'), status: f.get('status') });
-    view.querySelector('#loans-csv').href = `/api/reports/loans.csv?${qs}`; // the CSV follows the same filters
+    view.querySelector('#loans-xlsx').href = `/api/reports/loans.xlsx?${qs}`; // downloads follow the same filters
+    view.querySelector('#loans-csv').href = `/api/reports/loans.csv?${qs}`;
     const loans = await api('GET', `/loans?${qs}`);
     list.innerHTML = loans.length ? `<p class="result-count">${loans.length} loan${loans.length === 1 ? '' : 's'}</p>${loanTable(loans)}` : state('empty', 'No loans match.');
   });
@@ -663,21 +665,23 @@ async function reportsView() {
       <div><label for="from">From</label><input id="from" name="from" type="date"></div>
       <div><label for="to">To</label><input id="to" name="to" type="date" max="${todayIso()}"></div>
       <button type="submit">Show</button>
-      <a class="btn secondary" id="csv" href="/api/reports/most-borrowed.csv" download>Download CSV</a>
+      <a class="btn secondary" id="xlsx" href="/api/reports/most-borrowed.xlsx" download>Download Excel</a>
+      <a class="btn secondary" id="csv" href="/api/reports/most-borrowed.csv" download>CSV</a>
     </form><div id="list" class="card"></div>
     <section class="card">
       <h2>More downloads</h2>
-      <p class="muted">CSV files open in Excel or Google Sheets. Dates are in Philippine time; money columns are numbers you can add up.</p>
-      <div class="row">
-        <a class="btn secondary" href="/api/reports/loans.csv" download>All loans</a>
-        <a class="btn secondary" href="/api/reports/loans.csv?status=overdue" download>Overdue loans</a>
-        <a class="btn secondary" href="/api/reports/fines.csv" download>Fines with totals</a>
-      </div>
+      <p class="muted"><strong>Excel</strong> files open ready to read: wide columns, a bold header, ₱ amounts and filter buttons. <strong>CSV</strong> is plain data for importing into other programs. Dates are in Philippine time.</p>
+      <table class="downloads"><tbody>
+        <tr><th scope="row">All loans</th><td><a class="btn small" href="/api/reports/loans.xlsx" download>Excel</a> <a class="btn small secondary" href="/api/reports/loans.csv" download>CSV</a></td></tr>
+        <tr><th scope="row">Overdue loans</th><td><a class="btn small" href="/api/reports/loans.xlsx?status=overdue" download>Excel</a> <a class="btn small secondary" href="/api/reports/loans.csv?status=overdue" download>CSV</a></td></tr>
+        <tr><th scope="row">Fines with totals</th><td><a class="btn small" href="/api/reports/fines.xlsx" download>Excel</a> <a class="btn small secondary" href="/api/reports/fines.csv" download>CSV</a></td></tr>
+      </tbody></table>
     </section>`;
   const form = view.querySelector('#range');
   const list = view.querySelector('#list');
   const load = () => withStates(list, async () => {
     const qs = new URLSearchParams(Object.entries(Object.fromEntries(new FormData(form))).filter(([, v]) => v));
+    view.querySelector('#xlsx').href = `/api/reports/most-borrowed.xlsx?${qs}`;
     view.querySelector('#csv').href = `/api/reports/most-borrowed.csv?${qs}`;
     const rows = await api('GET', `/reports/most-borrowed?${qs}&limit=10`);
     if (!rows.length) {
