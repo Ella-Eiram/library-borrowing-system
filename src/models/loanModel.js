@@ -77,10 +77,10 @@ export async function listLoanBooks(db, { from, to } = {}) {
 }
 
 // ---- notices ----
-export async function insertNotice(db, { loanId, userId, channel, status, subject, message }) {
+export async function insertNotice(db, { loanId, userId, channel, status, subject, message, createdAt = new Date() }) {
   const result = await db.run(
-    'INSERT INTO notices (loan_id, user_id, channel, status, subject, message) VALUES (?, ?, ?, ?, ?, ?)',
-    loanId, userId, channel, status, subject, message,
+    'INSERT INTO notices (loan_id, user_id, channel, status, subject, message, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    loanId, userId, channel, status, subject, message, createdAt.toISOString(),
   );
   return db.get('SELECT * FROM notices WHERE id = ?', result.lastID);
 }
@@ -109,6 +109,10 @@ export async function deleteNotice(db, id) {
   return result.changes > 0;
 }
 
-export async function lastNoticeFor(db, loanId) {
-  return db.get('SELECT created_at FROM notices WHERE loan_id = ? ORDER BY created_at DESC LIMIT 1', loanId);
+/** Latest notice for a loan; `subjectPrefix` limits it to one kind (e.g. 'Overdue book:'). */
+export async function lastNoticeFor(db, loanId, subjectPrefix = '') {
+  return db.get(
+    "SELECT created_at FROM notices WHERE loan_id = ? AND subject LIKE ? || '%' ORDER BY created_at DESC LIMIT 1",
+    loanId, subjectPrefix,
+  );
 }

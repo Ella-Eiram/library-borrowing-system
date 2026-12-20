@@ -7,6 +7,7 @@ import * as Loans from '../models/loanModel.js';
 import * as Users from '../models/userModel.js';
 import { badRequest, conflict, forbidden, notFound } from '../utils/httpError.js';
 import { libraryEvents } from './events.js';
+import { sendBorrowReceipt, sendReturnReceipt } from './noticeService.js';
 import {
   checkBorrowEligibility, computeDueDate, computeFine, computeOverdueDays, describeLoan, summarizeFines,
 } from './rules.js';
@@ -68,6 +69,7 @@ export async function borrowBook(db, { bookId, userId, actor }, now = new Date()
 
   const loan = describeLoan(await Loans.findLoanById(db, loanId), now, policy);
   libraryEvents.emit('loan:created', { loanId, userId, bookId, dueAt: loan.due_at });
+  await sendBorrowReceipt(db, loan); // email the student; never fails the borrow
   return loan;
 }
 
@@ -86,6 +88,7 @@ export async function returnLoan(db, { loanId, actor }, now = new Date()) {
 
   const loan = describeLoan(await Loans.findLoanById(db, loanId), now, policy);
   libraryEvents.emit('loan:returned', { loanId, overdueDays, fineAmount });
+  await sendReturnReceipt(db, loan); // email the student, with the fine if late
   return loan;
 }
 
