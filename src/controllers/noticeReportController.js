@@ -1,8 +1,9 @@
 // /api/notices and /api/reports
 import path from 'node:path';
 import * as Loans from '../models/loanModel.js';
-import { sendOverdueNotices } from '../services/noticeService.js';
-import { dashboardSummary, exportMostBorrowedCsv, mostBorrowed } from '../services/reportService.js';
+import { sendDueSoonReminders, sendOverdueNotices } from '../services/noticeService.js';
+import { emailProvider } from '../services/mailer.js';
+import { dashboardSummary, exportFinesCsv, exportLoansCsv, exportMostBorrowedCsv, mostBorrowed } from '../services/reportService.js';
 import { badRequest, forbidden, notFound } from '../utils/httpError.js';
 import { validateId } from '../utils/validators.js';
 
@@ -11,9 +12,22 @@ export async function listNotices(req, res) {
   res.json(await Loans.listNotices(req.app.locals.db, { userId }));
 }
 
+// POST /api/notices/overdue: overdue notices + due-soon reminders, each at most once a day per loan
 export async function sendOverdue(req, res) {
-  const result = await sendOverdueNotices(req.app.locals.db);
-  res.status(result.created > 0 ? 201 : 200).json(result);
+  const db = req.app.locals.db;
+  const overdue = await sendOverdueNotices(db);
+  const reminders = await sendDueSoonReminders(db);
+  const created = overdue.created + reminders.created;
+  res.status(created > 0 ? 201 : 200).json({
+    ...overdue,
+    reminders: { created: reminders.created, skipped: reminders.skipped, failed: reminders.failed },
+    provider: emailProvider(),
+  });
+}
+
+// GET /api/notices/status: which email service is switched on (for the Notices page)
+export function emailStatus(req, res) {
+  res.json({ provider: emailProvider() });
 }
 
 export async function removeNotice(req, res) {
@@ -50,4 +64,20 @@ export async function mostBorrowedReport(req, res) {
 export async function mostBorrowedCsv(req, res) {
   const file = await exportMostBorrowedCsv(req.app.locals.db, readRange(req.query));
   res.download(file, path.basename(file));
+}
+
+const LOAN_STATUSES = ['active', 'overdue', 'returned', 'unpaid'];
+
+// GET /api/reports/loans.csv?status=&q=  (same filters as the Loans page)
+export async function loansCsv(req, res) {
+  const { status, q } = req.query;
+  if (status && !LOAN_STATUSES.includes(status)) throw badRequest(`status must be one of: ${LOAN_STATUSES.join(', ')}`);
+  const { file, filename } = await exportLoansCsv(req.app.locals.db, { status: status || undefined, q: q?.trim() });
+  res.download(file, filename);
+}
+
+// GET /api/reports/fines.csv  (every loan with a fine, plus totals)
+export async function finesCsv(req, res) {
+  const { file, filename } = await exportFinesCsv(req.app.locals.db);
+  res.download(file, filename);
 }

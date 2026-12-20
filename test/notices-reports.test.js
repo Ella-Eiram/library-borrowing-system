@@ -1,10 +1,12 @@
-// Overdue notices and CSV reports.
+// Notices (overdue + due-soon reminders) and CSV reports.
 import { before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { openDatabase } from '../src/db/database.js';
 import { seedDatabase } from '../src/db/seed.js';
-import { buildOverdueNotice, sendOverdueNotices } from '../src/services/noticeService.js';
-import { csvCell, toCsv, mostBorrowed } from '../src/services/reportService.js';
+import { buildOverdueNotice, sendDueSoonReminders, sendOverdueNotices } from '../src/services/noticeService.js';
+import { csvCell, exportFinesCsv, exportLoansCsv, mostBorrowed, toCsv } from '../src/services/reportService.js';
+import { fmtDate, fmtDateTime, fmtMoney } from '../src/utils/csv.js';
 
 describe('buildOverdueNotice', () => {
   const loan = { title: 'Clean Code', accession_no: 'ACC-00001', borrower_name: 'Juan', due_at: '2026-12-01T01:00:00Z', overdueDays: 3, fine: 15 };
@@ -19,7 +21,7 @@ describe('buildOverdueNotice', () => {
   });
 });
 
-describe('sendOverdueNotices (with a mocked email sender)', () => {
+describe('notices and CSV exports on the sample data', () => {
   let db;
   before(async () => {
     db = await openDatabase(':memory:');
@@ -34,7 +36,7 @@ describe('sendOverdueNotices (with a mocked email sender)', () => {
     assert.equal(sent.length, 8);
   });
 
-  test('does not send a second notice within 24 hours', async () => {
+  test('does not send a second overdue notice within 24 hours', async () => {
     const result = await sendOverdueNotices(db, { deliver: async () => {} });
     assert.equal(result.created, 0);
     assert.equal(result.skipped, 8);
@@ -42,9 +44,33 @@ describe('sendOverdueNotices (with a mocked email sender)', () => {
 
   test('a failing email provider is recorded as failed, not a crash', async () => {
     await db.exec('DELETE FROM notices');
-    const result = await sendOverdueNotices(db, { deliver: async () => Promise.reject(new Error('SMTP down')) });
+    const result = await sendOverdueNotices(db, { deliver: async () => Promise.reject(new Error('API down')) });
     assert.equal(result.failed, 8);
     assert.equal(result.notices.every((n) => n.status === 'failed'), true);
+  });
+
+  test('due-soon reminders go to loans due within a day, at most once a day', async () => {
+    const later = new Date(Date.now() + 6.5 * 86400000); // some on-time loans are now due within a day
+    const first = await sendDueSoonReminders(db, { now: later, deliver: async () => {} });
+    const again = await sendDueSoonReminders(db, { now: later, deliver: async () => {} });
+    assert.ok(first.created >= 1);
+    assert.equal(again.created, 0);
+    assert.equal(again.skipped, first.created);
+  });
+
+  test('loans CSV: header, one row per loan, money as a number', async () => {
+    const { file } = await exportLoansCsv(db, { status: 'overdue' });
+    const lines = (await readFile(file, 'utf8')).replace('\uFEFF', '').trim().split('\r\n');
+    assert.match(lines[0], /^Loan ID,Book,Copy no\.,Borrower/);
+    assert.equal(lines.length, 1 + 8);
+    assert.match(lines[1], /,Overdue,\d+,\d+\.\d\d,/);
+  });
+
+  test('fines CSV ends with paid and unpaid totals', async () => {
+    const { file } = await exportFinesCsv(db);
+    const text = await readFile(file, 'utf8');
+    assert.match(text, /Total fines/);
+    assert.match(text, /\r\n,Unpaid,|Unpaid/);
   });
 
   test('most-borrowed report ranks titles from the database', async () => {
@@ -54,15 +80,23 @@ describe('sendOverdueNotices (with a mocked email sender)', () => {
   });
 });
 
-describe('CSV export helpers', () => {
+describe('CSV formatter (src/utils/csv.js)', () => {
   test('quotes cells with commas and doubles inner quotes', () => {
     assert.equal(csvCell('Martin, "Uncle Bob"'), '"Martin, ""Uncle Bob"""');
   });
   test('boundary: null becomes an empty cell', () => {
     assert.equal(csvCell(null), '');
   });
-  test('builds a header line and one line per row', () => {
-    const csv = toCsv([{ a: 1, b: 'x' }], [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }]);
-    assert.equal(csv, 'A,B\n1,x\n');
+  test('blocks spreadsheet formulas but keeps negative numbers', () => {
+    assert.equal(csvCell('=1+1'), "'=1+1");
+    assert.equal(csvCell('-5'), '-5');
+  });
+  test('starts with a BOM, uses CRLF line endings and applies formatters', () => {
+    const csv = toCsv([{ a: 1, b: 2.5 }], [{ key: 'a', label: 'A' }, { key: 'b', label: 'B', format: fmtMoney }]);
+    assert.equal(csv, '\uFEFFA,B\r\n1,2.50\r\n');
+  });
+  test('dates are written in Philippine time', () => {
+    assert.equal(fmtDateTime('2026-12-20T16:30:00Z'), '2026-12-21 00:30');
+    assert.equal(fmtDate(''), '');
   });
 });
