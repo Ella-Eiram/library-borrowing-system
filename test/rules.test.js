@@ -47,9 +47,10 @@ describe('computeFine', () => {
   test('rejects fractional days', () => {
     assert.throws(() => R.computeFine(1.5), /Overdue days/);
   });
-  test('boundary: never more than the PHP 200 cap', () => {
-    assert.equal(R.computeFine(40), 200);
-    assert.equal(R.computeFine(41), 200);
+  test('boundary: never more than the PHP 100 cap', () => {
+    assert.equal(R.computeFine(19), 95);
+    assert.equal(R.computeFine(20), 100);
+    assert.equal(R.computeFine(21), 100);
   });
   test('boundary: 0 days late is PHP 0', () => {
     assert.equal(R.computeFine(0), 0);

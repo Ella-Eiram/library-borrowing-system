@@ -7,7 +7,7 @@ export const DAY_MS = 24 * 60 * 60 * 1000;
 export const DEFAULT_POLICY = Object.freeze({
   loanDays: 7, // a book may be kept for 7 days
   finePerDay: 5, // PHP 5 for every day (or part of a day) late
-  fineCap: 200, // a single loan never costs more than PHP 200
+  fineCap: 100, // a single loan never costs more than PHP 100
   maxActiveLoans: 3, // a student may hold up to 3 books at once
   blockFineThreshold: 100, // unpaid fines of PHP 100 or more block new borrowing
 });

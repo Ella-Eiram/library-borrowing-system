@@ -37,13 +37,20 @@ export const config = Object.freeze({
   reportDir: path.join(ROOT_DIR, 'reports'),
   publicDir: path.join(ROOT_DIR, 'public'),
   openLibraryBase: process.env.OPEN_LIBRARY_BASE || 'https://openlibrary.org',
+  // Address used in email links. Render sets RENDER_EXTERNAL_URL automatically.
+  appUrl: (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${toNumber(process.env.PORT, 3000)}`).replace(/\/$/, ''),
+  // Email from a Gmail account (see src/services/mailer.js). GMAIL_APP_PASSWORD is a 16-letter
+  // App Password from myaccount.google.com/apppasswords, NOT the normal Gmail password.
+  gmailUser: process.env.GMAIL_USER || '',
+  gmailAppPassword: (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, ''),
+  mailFromName: process.env.MAIL_FROM_NAME || 'University Library',
   resendApiKey: process.env.RESEND_API_KEY || '',
   mailFrom: process.env.MAIL_FROM || 'Library <onboarding@resend.dev>',
   // Library policy (used by src/services/rules.js)
   policy: Object.freeze({
     loanDays: toNumber(process.env.LOAN_DAYS, 7),
     finePerDay: toNumber(process.env.FINE_PER_DAY, 5),
-    fineCap: toNumber(process.env.FINE_CAP, 200),
+    fineCap: toNumber(process.env.FINE_CAP, 100),
     maxActiveLoans: toNumber(process.env.MAX_ACTIVE_LOANS, 3),
     blockFineThreshold: toNumber(process.env.BLOCK_FINE_THRESHOLD, 100),
   }),
