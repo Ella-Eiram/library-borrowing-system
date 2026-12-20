@@ -263,7 +263,7 @@ Every sample student uses `Student123` and every sample librarian uses `Libraria
 ## 12. Testing
 
 ```bash
-npm test                       # 117 tests, Node.js built-in runner
+npm test                       # 118 tests, Node.js built-in runner
 npm test > docs/test-results.txt
 npm run test:slop              # the same rule tests against ai-slop/rules.js
 ```
@@ -315,7 +315,7 @@ Free-tier limits: the service sleeps after 15 minutes without traffic and takes 
 | Accessibility | Low contrast, no labels, no focus styles | Labels, visible focus, skip link, live regions, light/dark contrast |
 | Responsiveness | 900 px table overflows on phones | Phone-first; tables become cards |
 | Performance | Static fake data | Indexed queries, 24 h API cache, lazy covers, debounced search |
-| Tests | None; rules fail **21 of 34** | **117 of 117** pass |
+| Tests | None; rules fail **21 of 34** | **118 of 118** pass |
 | Documentation | None | This README, architecture and compare pages |
 
 ## 15. AI usage disclosure

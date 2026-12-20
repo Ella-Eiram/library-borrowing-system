@@ -357,3 +357,6 @@ td .stamp + .sub { margin-top: .2rem; }
 .downloads th { text-align: left; font-weight: 600; padding: .5rem 1.5rem .5rem 0; }
 .downloads td { padding: .4rem 0; }
 .downloads td .btn { margin-right: .4rem; }
+
+/* Notices: the reason an email failed, shown to librarians */
+.send-error { margin: .6rem 0 0; padding: .6rem .8rem; border-radius: 8px; background: rgba(220, 70, 70, .14); color: inherit; overflow-wrap: anywhere; }

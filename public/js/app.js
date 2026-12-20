@@ -245,6 +245,7 @@ async function noticesView() {
       <div class="page-head flush"><div><h3>${h(n.subject)}</h3>
       <small class="muted">${dateTime(n.createdAt)}${isLib ? `, to ${h(n.borrowerName)} (${h(n.borrowerEmail)})` : ''}</small></div>
       <div>${badge(n.status)} ${isLib ? `<button class="small danger" data-del="${n.id}">Delete</button>` : ''}</div></div>
+      ${isLib && n.status === 'failed' && n.error ? `<p class="send-error"><strong>Why it failed:</strong> ${h(n.error)}</p>` : ''}
       <details><summary>Show message</summary><pre class="message">${h(n.message)}</pre></details></article>`).join('');
   });
   if (isLib) {

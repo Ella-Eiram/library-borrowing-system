@@ -29,14 +29,14 @@ async function sendAndRecord(db, loan, email, deliver, now = new Date()) {
       outcome = { channel: 'email', status: 'sent' };
     } catch (err) {
       console.error(`Notice for loan ${loan.id} failed:`, err.message);
-      outcome = { channel: 'email', status: 'failed' };
+      outcome = { channel: 'email', status: 'failed', error: err.message };
     }
   } else {
     outcome = await sendMail({ to: loan.borrower_email, toName: loan.borrower_name, ...email });
   }
   const notice = await Loans.insertNotice(db, {
     loanId: loan.id, userId: loan.user_id, channel: outcome.channel, status: outcome.status,
-    subject: email.subject, message: email.text, createdAt: now,
+    subject: email.subject, message: email.text, error: outcome.error ? String(outcome.error).slice(0, 300) : null, createdAt: now,
   });
   libraryEvents.emit('notice:created', { id: notice.id, loanId: loan.id, status: outcome.status, subject: email.subject });
   return notice;

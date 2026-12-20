@@ -53,3 +53,22 @@ describe('sendMail with EmailJS', () => {
     assert.equal(r.status, 'failed');
   });
 });
+
+describe('a failed email keeps its reason for the Notices page', () => {
+  test('the EmailJS error is saved with the notice', async () => {
+    const { openDatabase } = await import('../src/db/database.js');
+    const { seedDatabase } = await import('../src/db/seed.js');
+    const { sendBorrowReceipt } = await import('../src/services/noticeService.js');
+    const db = await openDatabase(':memory:');
+    await seedDatabase(db);
+    const { getLoans } = await import('../src/services/loanService.js');
+    const [loan] = await getLoans(db, { status: 'active' });
+    mock.method(globalThis, 'fetch', async () => new Response('The Public Key is invalid', { status: 400 }));
+    const full = loan;
+    await sendBorrowReceipt(db, { ...full, borrower_email: 'real.student@gmail.com' });
+    const n = await db.get('SELECT status, error FROM notices ORDER BY id DESC LIMIT 1');
+    assert.equal(n.status, 'failed');
+    assert.match(n.error, /Public Key is invalid/);
+    await db.close();
+  });
+});

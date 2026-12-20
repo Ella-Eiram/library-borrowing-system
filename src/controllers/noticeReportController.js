@@ -11,8 +11,10 @@ import { badRequest, forbidden, notFound } from '../utils/httpError.js';
 import { validateId } from '../utils/validators.js';
 
 export async function listNotices(req, res) {
-  const userId = req.user.role === 'student' ? req.user.id : undefined;
-  res.json(await Loans.listNotices(req.app.locals.db, { userId }));
+  const isStudent = req.user.role === 'student';
+  const notices = await Loans.listNotices(req.app.locals.db, { userId: isStudent ? req.user.id : undefined });
+  // The technical reason a send failed is for librarians only.
+  res.json(isStudent ? notices.map(({ error, ...n }) => n) : notices);
 }
 
 // POST /api/notices/overdue: overdue notices + due-soon reminders, each at most once a day per loan

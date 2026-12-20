@@ -77,17 +77,17 @@ export async function listLoanBooks(db, { from, to } = {}) {
 }
 
 // ---- notices ----
-export async function insertNotice(db, { loanId, userId, channel, status, subject, message, createdAt = new Date() }) {
+export async function insertNotice(db, { loanId, userId, channel, status, subject, message, error = null, createdAt = new Date() }) {
   const result = await db.run(
-    'INSERT INTO notices (loan_id, user_id, channel, status, subject, message, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    loanId, userId, channel, status, subject, message, createdAt.toISOString(),
+    'INSERT INTO notices (loan_id, user_id, channel, status, subject, message, error, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    loanId, userId, channel, status, subject, message, error, createdAt.toISOString(),
   );
   return db.get('SELECT * FROM notices WHERE id = ?', result.lastID);
 }
 
 export async function listNotices(db, { userId } = {}) {
   return db.all(
-    `SELECT n.id, n.loan_id AS loanId, n.user_id AS userId, n.channel, n.status, n.subject, n.message,
+    `SELECT n.id, n.loan_id AS loanId, n.user_id AS userId, n.channel, n.status, n.subject, n.message, n.error,
             n.created_at AS createdAt, u.name AS borrowerName, u.email AS borrowerEmail, b.title
      FROM notices n
      JOIN users u ON u.id = n.user_id

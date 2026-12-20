@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS notices (
   status     TEXT    NOT NULL CHECK (status IN ('sent', 'simulated', 'failed')),
   subject    TEXT    NOT NULL,
   message    TEXT    NOT NULL,
+  error      TEXT,   -- why a send failed (shown to librarians on the Notices page)
   created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 

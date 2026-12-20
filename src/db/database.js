@@ -16,6 +16,9 @@ export async function openDatabase(filename = config.dbFile) {
   const db = await open({ filename, driver: sqlite3.Database });
   await db.exec(fs.readFileSync(SCHEMA_FILE, 'utf8'));
   await db.exec('PRAGMA foreign_keys = ON;');
+  // Older databases were made before notices had an "error" column: add it once.
+  const cols = await db.all('PRAGMA table_info(notices)');
+  if (!cols.some((c) => c.name === 'error')) await db.exec('ALTER TABLE notices ADD COLUMN error TEXT');
   return db;
 }
 
