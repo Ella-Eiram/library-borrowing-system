@@ -50,7 +50,9 @@ describe('notices and CSV exports on the sample data', () => {
   });
 
   test('due-soon reminders go to loans due within a day, at most once a day', async () => {
-    const later = new Date(Date.now() + 6.5 * 86400000); // some on-time loans are now due within a day
+    // Pretend it is 12 hours before the latest due date, so that loan is due within a day (works at any time of day).
+    const { due } = await db.get('SELECT MAX(due_at) AS due FROM loans WHERE returned_at IS NULL');
+    const later = new Date(new Date(due).getTime() - 12 * 3600000);
     const first = await sendDueSoonReminders(db, { now: later, deliver: async () => {} });
     const again = await sendDueSoonReminders(db, { now: later, deliver: async () => {} });
     assert.ok(first.created >= 1);
