@@ -45,9 +45,9 @@
         <li>Saved in SQLite inside a transaction; the copy is marked borrowed.</li>
         <li>Server-side validation with clear 400 messages; 409 with reasons when the student may not borrow.</li>
         <li>All text is escaped before display; helmet sets a strict Content Security Policy.</li>
-        <li>Enforces 7-day loans, 3-book limit, overdue and ₱100 unpaid-fine blocks, ₱5/day fine with ₱200 cap.</li>
+        <li>Enforces 7-day loans, 3-book limit, overdue and ₱100 unpaid-fine blocks, ₱5/day fine with ₱100 cap.</li>
         <li>Secrets only in environment variables.</li>
-        <li>Passes all <b>32 of 32</b> rule tests and <b>77 of 77</b> tests overall (<code>npm test</code>).</li>
+        <li>Passes all <b>32 of 32</b> rule tests and <b>96 of 96</b> tests overall (<code>npm test</code>).</li>
       </ul>
     </section>
   </div>
@@ -64,7 +64,7 @@
       <tr><td>Accessibility</td><td>White text on light purple (low contrast), no labels, no focus styles.</td><td>Labels on every input, visible focus, skip link, ARIA live regions, contrast checked in light and dark mode.</td></tr>
       <tr><td>Responsiveness</td><td>Fixed 900 px table and 56 px heading overflow on phones.</td><td>Phone-first layout; tables turn into cards under 700 px.</td></tr>
       <tr><td>Performance</td><td>Fine for a static page, but nothing is real.</td><td>Indexed queries, 24 h cache for Open Library, lazy-loaded covers, debounced search.</td></tr>
-      <tr><td>Tests</td><td>None; rule functions fail 18 of 32 tests.</td><td>77 tests with <code>node --test</code>: rules, auth, mocked external API, endpoints.</td></tr>
+      <tr><td>Tests</td><td>None; rule functions fail 18 of 32 tests.</td><td>96 tests with <code>node --test</code>: rules, auth, mocked external APIs (Open Library, Gmail email), CSV, endpoints.</td></tr>
       <tr><td>Documentation</td><td>None.</td><td>README with 16 sections, endpoint table, this page and the architecture page.</td></tr>
     </tbody>
   </table></div>

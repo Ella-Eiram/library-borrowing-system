@@ -7,6 +7,11 @@
   <meta name="description" content="Borrow books, see your due dates and fines, and get a reminder before a fine grows.">
   <link rel="preload" href="/fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#2443a6">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Library">
   <link rel="stylesheet" href="/css/styles.css">
   <script type="module" src="/js/login.js"></script>
 </head>
@@ -25,7 +30,7 @@
         <ul>
           <li><span class="stamp"><span class="stamp-label">KEEP</span><span class="stamp-date">7 days</span></span> Each book is yours for a week.</li>
           <li><span class="stamp"><span class="stamp-label">UP TO</span><span class="stamp-date">3 books</span></span> Return one to borrow another.</li>
-          <li><span class="stamp late"><span class="stamp-label">LATE</span><span class="stamp-date">₱5 / day</span></span> At most ₱200 per book.</li>
+          <li><span class="stamp late"><span class="stamp-label">LATE</span><span class="stamp-date">₱5 / day</span></span> At most ₱100 per book.</li>
         </ul>
       </div>
       <p><a href="/architecture">How this system is built</a></p>
@@ -74,6 +79,8 @@
         <button type="submit">Create account</button>
       </form>
 
+      <p class="install-row"><button type="button" class="secondary" id="install" hidden>Install the library app</button></p>
+      <p class="hint ios-hint">On iPhone or iPad: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong> to install.</p>
       <details class="demo-logins">
         <summary>Sample accounts for testing</summary>
         <p>Student: <code>juan.delacruz@students.example.edu</code> / <code>Student123</code></p>

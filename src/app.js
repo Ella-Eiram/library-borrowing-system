@@ -47,7 +47,13 @@ export function createApp({ db }) {
   app.use('/api', notFoundHandler);
 
   // Pages: /architecture and /compare map to their HTML files.
-  app.use(express.static(config.publicDir, { extensions: ['html'] }));
+  app.use(express.static(config.publicDir, {
+    extensions: ['html'],
+    setHeaders: (res, file) => {
+      // the service worker must always be fresh, or phones keep an old version of the app
+      if (file.endsWith('sw.js')) res.setHeader('Cache-Control', 'no-cache');
+    },
+  }));
   app.get('/{*splat}', (req, res) => res.status(404).sendFile(path.join(config.publicDir, '404.html')));
 
   app.use(errorHandler);

@@ -343,3 +343,11 @@ dialog .dialog-actions { display: flex; justify-content: flex-end; gap: .6rem; m
 }
 
 td .stamp + .sub { margin-top: .2rem; }
+
+/* ---------- installable app (PWA) ---------- */
+[hidden] { display: none !important; }
+.install-row { margin: 1rem 0 0; }
+.install-row button { width: 100%; }
+.ios-hint { display: none; }
+@supports (-webkit-touch-callout: none) { .ios-hint { display: block; } } /* iPhone / iPad only */
+@media (display-mode: standalone) { .ios-hint, .install-row { display: none; } }

@@ -1,6 +1,9 @@
 // Main app: a small hash router (#/catalog, #/loans, ...) with one view per page.
 // Students and librarians see different menus; the server checks roles again on every request.
 import { api, busy, coverImg, date, dateTime, h, peso, showFieldErrors, toast } from './api.js';
+import { setupPwa } from './pwa.js';
+
+setupPwa(document.querySelector('#install'));
 
 const view = document.querySelector('#view');
 const nav = document.querySelector('#nav');
@@ -220,9 +223,17 @@ async function myLoansView() {
 // ---------------------------------------------------------------- notices (both roles)
 async function noticesView() {
   const isLib = me.user.role === 'librarian';
-  view.innerHTML = `<div class="page-head"><div><h1>${isLib ? 'Overdue notices' : 'My notices'}</h1>
-    <p class="muted">${isLib ? 'Notices are emailed when an email API key is set; otherwise they are saved as files (simulated).' : 'Reminders the library sent you about late books.'}</p></div>
-    ${isLib ? '<button id="send">Send overdue notices now</button>' : ''}</div><div id="list"></div>`;
+  view.innerHTML = `<div class="page-head"><div><h1>${isLib ? 'Notices and emails' : 'My notices'}</h1>
+    <p class="muted" id="notice-intro">${isLib ? 'Every email the library sends: borrow and return receipts, due-soon reminders and overdue notices.' : 'Emails the library sent you: borrow and return receipts, reminders and overdue notices.'}</p></div>
+    ${isLib ? '<button id="send">Send reminders and overdue notices</button>' : ''}</div><div id="list"></div>`;
+  if (isLib) {
+    api('GET', '/notices/status').then(({ provider }) => {
+      const text = provider === 'file'
+        ? ' Email is off: messages are saved as files and marked "simulated". Add GMAIL_USER and GMAIL_APP_PASSWORD to send real email.'
+        : ` Email is on (${provider === 'gmail' ? 'Gmail' : 'Resend'}): messages go to each student's real email address.`;
+      view.querySelector('#notice-intro').textContent += text;
+    }).catch(() => {});
+  }
   const list = view.querySelector('#list');
   const load = () => withStates(list, async () => {
     const notices = await api('GET', '/notices');
@@ -240,7 +251,7 @@ async function noticesView() {
     view.querySelector('#send').addEventListener('click', async (e) => {
       try {
         const r = await busy(e.currentTarget, () => api('POST', '/notices/overdue'));
-        toast(`${r.created} notice(s) sent, ${r.skipped} skipped (already notified today)${r.failed ? `, ${r.failed} failed` : ''}.`);
+        toast(`${r.created} overdue notice(s) and ${r.reminders.created} reminder(s) sent; ${r.skipped + r.reminders.skipped} skipped (already sent today)${r.failed + r.reminders.failed ? `; ${r.failed + r.reminders.failed} failed` : ''}.`);
         load();
       } catch (err) {
         toast(err.message, 'error');
@@ -290,7 +301,7 @@ function accountView() {
 // ---------------------------------------------------------------- librarian: dashboard
 async function dashboardView() {
   view.innerHTML = `<div class="page-head"><div><h1>Good day, ${h(me.user.name.split(' ')[0])}</h1><p>Today is ${date(new Date().toISOString())}. Overdue books are listed first so you can follow up.</p></div>
-    <button id="send">Send overdue notices</button></div><div id="stats">${loading()}</div>
+    <button id="send">Send reminders and overdue notices</button></div><div id="stats">${loading()}</div>
     <h2>Overdue books</h2><div id="overdue"></div>`;
   const stats = view.querySelector('#stats');
   const overdue = view.querySelector('#overdue');
@@ -313,7 +324,7 @@ async function dashboardView() {
   view.querySelector('#send').addEventListener('click', async (e) => {
     try {
       const r = await busy(e.currentTarget, () => api('POST', '/notices/overdue'));
-      toast(`${r.created} notice(s) sent, ${r.skipped} already notified today.`);
+      toast(`${r.created} overdue notice(s) and ${r.reminders.created} reminder(s) sent; ${r.skipped + r.reminders.skipped} already sent today.`);
     } catch (err) {
       toast(err.message, 'error');
     }
@@ -382,6 +393,7 @@ async function loansView() {
       <div><label for="ls">Status</label><select id="ls" name="status">
         <option value="">All</option><option value="active">On loan</option><option value="overdue">Overdue</option>
         <option value="returned">Returned</option><option value="unpaid">Unpaid fines</option></select></div>
+      <a class="btn secondary" id="loans-csv" href="/api/reports/loans.csv" download>Download CSV</a>
     </form>
     <div id="list" class="mt"></div>`;
   const list = view.querySelector('#list');
@@ -395,7 +407,9 @@ async function loansView() {
   };
   const load = () => withStates(list, async () => {
     const f = new FormData(filter);
-    const loans = await api('GET', `/loans?${new URLSearchParams({ q: f.get('q'), status: f.get('status') })}`);
+    const qs = new URLSearchParams({ q: f.get('q'), status: f.get('status') });
+    view.querySelector('#loans-csv').href = `/api/reports/loans.csv?${qs}`; // the CSV follows the same filters
+    const loans = await api('GET', `/loans?${qs}`);
     list.innerHTML = loans.length ? `<p class="result-count">${loans.length} loan${loans.length === 1 ? '' : 's'}</p>${loanTable(loans)}` : state('empty', 'No loans match.');
   });
 
@@ -650,7 +664,16 @@ async function reportsView() {
       <div><label for="to">To</label><input id="to" name="to" type="date" max="${todayIso()}"></div>
       <button type="submit">Show</button>
       <a class="btn secondary" id="csv" href="/api/reports/most-borrowed.csv" download>Download CSV</a>
-    </form><div id="list" class="card"></div>`;
+    </form><div id="list" class="card"></div>
+    <section class="card">
+      <h2>More downloads</h2>
+      <p class="muted">CSV files open in Excel or Google Sheets. Dates are in Philippine time; money columns are numbers you can add up.</p>
+      <div class="row">
+        <a class="btn secondary" href="/api/reports/loans.csv" download>All loans</a>
+        <a class="btn secondary" href="/api/reports/loans.csv?status=overdue" download>Overdue loans</a>
+        <a class="btn secondary" href="/api/reports/fines.csv" download>Fines with totals</a>
+      </div>
+    </section>`;
   const form = view.querySelector('#range');
   const list = view.querySelector('#list');
   const load = () => withStates(list, async () => {
@@ -722,7 +745,11 @@ async function route() {
 async function start() {
   try {
     await refreshMe();
-  } catch {
+  } catch (err) {
+    if (!navigator.onLine || /Cannot reach the server/.test(err.message)) {
+      view.innerHTML = '<div class="empty"><h1>You\'re offline</h1><p>Your loans, due dates and fines need an internet connection.</p><p><a class="btn" href="/app">Try again</a></p></div>';
+      return;
+    }
     location.replace('/');
     return;
   }

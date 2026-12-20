@@ -19,7 +19,7 @@ ELEC3 Node.js Case Study **CS-12** · ELEC3-A Group 4 · Pangasinan State Univer
 **Objectives**
 1. Keep a catalog of titles and of every physical copy (accession number, shelf, status).
 2. Record borrow and return transactions and compute due dates automatically (7 days).
-3. Compute fines automatically: ₱5 per late day (a partial day counts as a day), capped at ₱200 per book.
+3. Compute fines automatically: ₱5 per late day (a partial day counts as a day), capped at ₱100 per book.
 4. Show an overdue list and generate overdue notices (email or saved file).
 5. Report the most-borrowed titles, with CSV export.
 6. Enforce borrowing rules: at most 3 books at a time, no borrowing with an overdue book or with ₱100+ unpaid fines.
@@ -43,7 +43,9 @@ ELEC3 Node.js Case Study **CS-12** · ELEC3-A Group 4 · Pangasinan State Univer
 | Return a book: fine computed automatically | | ✓ |
 | Record fine payment | | ✓ |
 | Overdue list on the dashboard, totals (on loan, overdue, unpaid fines) | | ✓ |
-| Send overdue notices (email via Resend, or saved file); 24-hour duplicate guard | | ✓ |
+| **Email to the student's real address** (from the library's Gmail): borrow receipt, return receipt with fine, due-tomorrow reminder, overdue notice; once a day per loan | ✓ (receives) | ✓ (sends) |
+| **CSV downloads** that open cleanly in Excel: loans (any filter), overdue, fines with totals, most borrowed | | ✓ |
+| **Install as an app (PWA)** on phone or computer; opens offline | ✓ | ✓ |
 | Notices inbox | ✓ (own) | ✓ (all) |
 | Add / edit / delete books, **fill details from Open Library by ISBN** | | ✓ |
 | Manage copies (add, mark lost / under repair, remove) | | ✓ |
@@ -56,6 +58,8 @@ Screenshots (replace with your own from the live site):
 |---|---|
 | ![Dashboard](public/screens/engineered-desktop.png) | ![Catalog on phone](public/screens/engineered-phone.png) |
 
+**Installing the app (PWA).** On the live site, Chrome or Edge shows **Install app** (top bar, or the install icon in the address bar); on Android use the menu → *Install app*; on iPhone/iPad tap **Share → Add to Home Screen**. The installed app opens in its own window, has a home-screen icon, and shows an offline page when there is no internet. Files: `public/manifest.webmanifest`, `public/sw.js`, `public/js/pwa.js`, `public/icons/`.
+
 ## 4. Tech stack
 
 | Part | Choice |
@@ -64,7 +68,7 @@ Screenshots (replace with your own from the live site):
 | Framework | Express 5 |
 | Database | SQLite through `sqlite3` + `sqlite` (async/await wrapper) |
 | Frontend | Plain HTML, CSS (light/dark mode) and ES-module JavaScript using `fetch` |
-| npm packages | `express`, `sqlite3`, `sqlite`, `helmet`, `cors` (no devDependencies needed) |
+| npm packages | `express`, `sqlite3`, `sqlite`, `helmet`, `cors`, `nodemailer` (Gmail email) (no devDependencies needed) |
 | Built-in modules | `fs`, `fs/promises`, `path`, `url`, `crypto`, `events`, `node:test`, `node:assert` |
 | Testing | Node.js built-in test runner (`node --test`) |
 | Hosting | Render free web service |
@@ -85,7 +89,7 @@ Backend   helmet → cors → express.json → requestLogger → requireAuth →
           routes/ → controllers/ → services/ (rules, loanService, noticeService, reportService, openLibrary, auth, events) → models/
    │ SQL (async, ? placeholders)          │ HTTPS fetch, 5 s timeout, 24 h cache
 Data: SQLite (users, books, copies,   External: Open Library Books + Covers (live),
-      loans, notices) + logs/,                  Resend email (inactive until key is set)
+      loans, notices) + logs/,                  Gmail email (live when App Password is set)
       notices/, reports/ files
 ```
 
@@ -101,7 +105,7 @@ Data: SQLite (users, books, copies,   External: Open Library Books + Covers (liv
 | Error handling (`throw`, `try...catch...finally`, async errors) | `src/utils/httpError.js` (`HttpError`); `src/db/database.js` → `withTransaction` (try/catch + rollback); `public/js/api.js` → `busy` (try/finally); `src/middleware/errorHandler.js` → one JSON error format |
 | Modules (ES Modules, CommonJS awareness) | Whole project uses `import`/`export`; `src/config.js` rebuilds `__dirname` with `fileURLToPath(import.meta.url)` because ES Modules do not have it (CommonJS does) |
 | npm and package.json | `package.json` → dependencies and scripts `prestart`, `start`, `dev`, `seed`, `test`, `test:slop`, `docs` |
-| Built-in modules (fs, path, events, crypto, url) | `fs`: `events.js`, `reportService.js` (CSV), `noticeService.js` (notice files), `logger.js` (stream); `path`: `config.js`; `events`: `events.js`; `crypto`: `auth.js` (scrypt, HMAC, randomBytes, timingSafeEqual); `url`: `config.js` |
+| Built-in modules (fs, path, events, crypto, url) | `fs`: `events.js`, `reportService.js` (CSV files via `utils/csv.js`), `noticeService.js` (notice files), `logger.js` (stream); `path`: `config.js`; `events`: `events.js`; `crypto`: `auth.js` (scrypt, HMAC, randomBytes, timingSafeEqual); `url`: `config.js` |
 | Web server, HTTP methods, REST, JSON | `src/app.js`, `src/routes/*.js` (GET, POST, PUT, PATCH, DELETE) |
 | Middleware (built-in, custom, third-party, error-handling) | `src/app.js` → `express.json`, `express.static` (built-in); `helmet`, `cors` (third-party); `middleware/logger.js` → `requestLogger`, `middleware/auth.js` → `requireAuth`, `requireRole` (custom); `middleware/errorHandler.js` → `errorHandler` (error-handling) |
 | Git and GitHub | This repository: feature branches, pull requests, commits from every member (section 16) |
@@ -146,6 +150,9 @@ Base path `/api`. Bodies and responses are JSON. Errors always look like `{ "err
 | GET | `/reports/summary` | Dashboard totals | – | `200 {books, copies, users, loans, fines}` | librarian |
 | GET | `/reports/most-borrowed?from=&to=&limit=` | Most-borrowed titles | – | `200 [{rank,title,author,timesBorrowed}]` · `400` | librarian |
 | GET | `/reports/most-borrowed.csv?from=&to=` | Same report as a CSV download (saved in `reports/`) | – | `200 text/csv` | librarian |
+| GET | `/reports/loans.csv?status=&q=` | Loans as an Excel-friendly CSV (same filters as the Loans page) | – | `200 text/csv` · `400` | librarian |
+| GET | `/reports/fines.csv` | Every loan with a fine, plus total / paid / unpaid rows | – | `200 text/csv` | librarian |
+| GET | `/notices/status` | Which email service is on (`gmail`, `resend` or `file`) | – | `200 {provider}` | librarian |
 
 ## 8. External APIs
 
@@ -153,7 +160,7 @@ Base path `/api`. Bodies and responses are JSON. Errors always look like `{ "err
 |---|---|---|---|
 | Open Library Books API | https://openlibrary.org/dev/docs/api/books | Fill title, author, publisher and year from an ISBN (`src/services/openLibrary.js`). Called from the server, 5 s timeout, 24 h cache, friendly 404/502/504 messages | No |
 | Open Library Covers API | https://openlibrary.org/dev/docs/api/covers | Book cover images by ISBN; placeholder letter when missing | No |
-| Resend (email) | https://resend.com/docs | Overdue notices by email (`src/services/noticeService.js`). Inactive until `RESEND_API_KEY` is set; without it, notices are saved in `notices/` and marked "simulated". On the free plan with `onboarding@resend.dev` as sender, Resend only delivers to the email of the Resend account owner | Yes (optional) |
+| Gmail SMTP via `nodemailer` | https://nodemailer.com/usage/using-gmail | Sends borrow/return receipts, due-soon reminders and overdue notices from the library's Gmail to students' real email (`src/services/mailer.js`, `emailTemplates.js`). Needs a Gmail App Password. Works when the system runs on a laptop; Render's free plan blocks SMTP ports, so on the free live site sends are recorded as "failed". Without the settings, emails are saved in `notices/` as "simulated"; sample accounts (`@example.edu`) are never emailed | Yes (`GMAIL_APP_PASSWORD`) |
 
 **Payments:** none. Fines are paid in cash at the library desk and the librarian records the payment (`PATCH /api/loans/:id/pay`).
 
@@ -181,11 +188,15 @@ npm test                    # run all tests
 | `NODE_ENV` | no | development | `production` on Render (secure cookies) |
 | `SESSION_SECRET` | **yes in production** | dev-only value | Signs login tokens |
 | `DB_FILE` | no | `data/library.db` | SQLite file |
-| `RESEND_API_KEY` | no | empty | Turns on email notices |
+| `GMAIL_USER` | no | empty | Gmail address that sends the emails |
+| `GMAIL_APP_PASSWORD` | with Gmail | empty | 16-letter App Password from myaccount.google.com/apppasswords (not the normal password) |
+| `MAIL_FROM_NAME` | no | University Library | Sender name |
+| `APP_URL` | no | Render URL / localhost | Address used in email links |
+| `RESEND_API_KEY` | no | empty | Alternative email API |
 | `MAIL_FROM` | no | `Library <onboarding@resend.dev>` | Sender of notices |
 | `LOAN_DAYS` | no | 7 | Loan length |
 | `FINE_PER_DAY` | no | 5 | Fine per late day (₱) |
-| `FINE_CAP` | no | 200 | Maximum fine per loan (₱) |
+| `FINE_CAP` | no | 100 | Maximum fine per loan (₱) |
 | `MAX_ACTIVE_LOANS` | no | 3 | Books a student may hold |
 | `BLOCK_FINE_THRESHOLD` | no | 100 | Unpaid fines (₱) that block borrowing |
 
@@ -228,7 +239,7 @@ Every sample student uses `Student123` and every sample librarian uses `Libraria
 ## 12. Testing
 
 ```bash
-npm test                       # 77 tests, Node.js built-in runner
+npm test                       # 96 tests, Node.js built-in runner
 npm test > docs/test-results.txt
 npm run test:slop              # the same rule tests against ai-slop/rules.js
 ```
@@ -238,7 +249,9 @@ npm run test:slop              # the same rule tests against ai-slop/rules.js
 | `test/rules.test.js` | Every business rule: positive, negative and boundary cases (due date, late days, fine and cap, status, eligibility limits, fine totals, ranking, ISBN check digits) |
 | `test/auth.test.js` | Password hashing (resolved and rejected Promises), token signing, tampering and expiry |
 | `test/openLibrary.test.js` | External API with `mock.method(globalThis, 'fetch')`: success, cache, 404, 500, timeout, invalid ISBN |
-| `test/notices-reports.test.js` | Notice text, sending with a mocked email sender, 24 h duplicate guard, failed sender, report ranking, CSV escaping |
+| `test/notices-reports.test.js` | Overdue notices and due-soon reminders with a mocked sender, once-a-day guard, failed sender, report ranking, loans/fines CSV, CSV formatter (BOM, CRLF, quoting, formula protection, PH dates) |
+| `test/email.test.js` | Email templates (borrow, return, reminder, overdue), HTML escaping, made-up addresses never emailed |
+| `test/gmail.test.js` | Gmail sending with a fake connection: sender, recipient, App Password spaces removed, wrong password and timeout reported as failed |
 | `test/api.test.js` | Starts the app on a free port and calls endpoints with `fetch`: 200, 201, 204, 400, 401, 403, 404, 409; full borrow → return → pay workflow |
 
 Test results screenshot: `docs/test-results.png` (add yours).
@@ -249,7 +262,7 @@ Platform: **Render** (free web service).
 
 1. Push the repository to GitHub.
 2. On render.com: **New → Blueprint**, choose the repository (uses `render.yaml`), or **New → Web Service** with build command `npm install` and start command `npm start`.
-3. Environment: `NODE_VERSION=22`, `NODE_ENV=production`, `SESSION_SECRET` (long random text), optionally `RESEND_API_KEY`.
+3. Environment: `NODE_VERSION=22`, `NODE_ENV=production`, `SESSION_SECRET` (long random text), and for real email `GMAIL_USER` + `GMAIL_APP_PASSWORD`.
 4. Open the live URL, log in with a sample account, and test the main workflow and the ISBN lookup.
 5. Put the URL at the top of this README, in the repository's About box, and in the Remarks column of the sign-up sheet.
 
@@ -275,7 +288,7 @@ Free-tier limits: the service sleeps after 15 minutes without traffic and takes 
 | Accessibility | Low contrast, no labels, no focus styles | Labels, visible focus, skip link, live regions, light/dark contrast |
 | Responsiveness | 900 px table overflows on phones | Phone-first; tables become cards |
 | Performance | Static fake data | Indexed queries, 24 h API cache, lazy covers, debounced search |
-| Tests | None; rules fail **18 of 32** | **77 of 77** pass |
+| Tests | None; rules fail **18 of 32** | **96 of 96** pass |
 | Documentation | None | This README, architecture and compare pages |
 
 ## 15. AI usage disclosure

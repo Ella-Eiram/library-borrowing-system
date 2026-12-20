@@ -1,4 +1,7 @@
 import { api, busy, showFieldErrors } from './api.js';
+import { setupPwa } from './pwa.js';
+
+setupPwa(document.querySelector('#install'));
 
 const loginForm = document.querySelector('#login-form');
 const registerForm = document.querySelector('#register-form');
